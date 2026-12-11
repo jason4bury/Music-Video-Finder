@@ -14,6 +14,7 @@ v<major>.<minor> (two-digit minor) to match the Git tags and Docker image tags.
   looked at your artists.
 
 ### Changed
+- Best picture quality in Settings also offers 360p and 480p, for smaller files.
 - Find matches looks at up to 1,000 songs at a time (was 200), so "Have, but below 720p" for a
   big collection can be done in one go.
 

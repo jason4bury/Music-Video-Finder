@@ -11,7 +11,7 @@ const { matchKey } = require('../match');
 
 const router = express.Router();
 const KINDS = ['lyric', 'live', 'cover', 'audio', 'remix', 'reaction'];
-const HEIGHTS = [720, 1080, 1440, 2160];
+const HEIGHTS = [360, 480, 720, 1080, 1440, 2160];
 
 function wrap(fn) {
   return (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -205,7 +205,7 @@ router.put('/settings', (req, res) => {
   const b = req.body || {};
   if (b.maxHeight !== undefined) {
     const h = parseInt(b.maxHeight, 10);
-    if (!HEIGHTS.includes(h)) return res.status(400).json({ error: 'Pick 720, 1080, 1440 or 2160' });
+    if (!HEIGHTS.includes(h)) return res.status(400).json({ error: 'Pick 360, 480, 720, 1080, 1440 or 2160' });
     setSetting('maxHeight', h);
   }
   if (Array.isArray(b.include)) setSetting('include', b.include.filter((k) => KINDS.includes(k)));

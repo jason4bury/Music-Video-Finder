@@ -90,7 +90,7 @@ If you left `AUTH_PASSWORD` blank, the generated password is in `docker compose 
 6. For sharper copies of what you have, Show **Have, but below 720p**, press **Find matches for these**, then Show **Better copy found**, tick and download.
 7. The **New videos** tab lists new official videos from your artists (checked weekly, or press **Check now**).
 
-**Settings** has the best picture quality to download (1080p unless you change it), which kinds of video to show when searching, the weekly new videos check and the downloads playlist (both on unless you untick them), and **Update yt-dlp**.
+**Settings** has the best picture quality to download (360p up to 4K; 1080p unless you change it), which kinds of video to show when searching, the weekly new videos check and the downloads playlist (both on unless you untick them), and **Update yt-dlp**.
 
 ### If nothing shows up
 
