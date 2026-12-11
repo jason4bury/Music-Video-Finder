@@ -1,4 +1,4 @@
-# Music Video Finder v1.02. Build with: docker build -t jason4bury/music-video-finder:1.02 .
+# Music Video Finder v1.03. Build with: docker build -t jason4bury/music-video-finder:1.03 .
 # Node.js and Deno are pinned to exact versions so every build is the same; bump them here on purpose.
 ARG NODE_IMAGE=node:22.23.4-bookworm-slim
 ARG DENO_IMAGE=denoland/deno:bin-2.9.9
@@ -18,7 +18,7 @@ FROM ${DENO_IMAGE} AS deno
 FROM ${NODE_IMAGE}
 LABEL org.opencontainers.image.title="Music Video Finder" \
       org.opencontainers.image.description="Self-hosted web app that matches your songs against your music videos, then finds and downloads the missing ones" \
-      org.opencontainers.image.version="1.02" \
+      org.opencontainers.image.version="1.03" \
       org.opencontainers.image.source="https://github.com/jason4bury/Music-Video-Finder" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.authors="Jason Rhodes"

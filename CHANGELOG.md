@@ -6,6 +6,13 @@ v<major>.<minor> (two-digit minor) to match the Git tags and Docker image tags.
 
 ## [Unreleased]
 
+## [1.03] - 2026-12-11
+
+### Added
+- Upload cookies.txt and Remove in Settings, with step-by-step help for getting one with the
+  Get cookies.txt LOCALLY add-on (Chrome, Edge, Brave, Opera) or cookies.txt (Firefox). The file
+  is checked (Netscape format, has YouTube cookies) and kept in the data folder.
+
 ## [1.02] - 2026-12-11
 
 ### Added

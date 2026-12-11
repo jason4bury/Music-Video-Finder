@@ -6,7 +6,7 @@
 
 A self-hosted web app that matches your songs against your music videos, then finds and downloads the missing videos, run in Docker.
 
-![Version](https://img.shields.io/badge/version-v1.02-blue)
+![Version](https://img.shields.io/badge/version-v1.03-blue)
 ![Platform](https://img.shields.io/badge/platform-Docker-2496ED?logo=docker&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white)
 ![Licence](https://img.shields.io/badge/licence-MIT-green)
@@ -104,7 +104,7 @@ If a folder looks empty, check its path under `volumes` in `docker-compose.yml`.
 
 ### If searches or downloads stop working
 
-Open **Settings** and press **Update yt-dlp**: YouTube changes often and a newer yt-dlp usually fixes it. For videos YouTube only shows to signed-in adults, export your browser's YouTube cookies to a `cookies.txt` file (Netscape format) and put it in the app's data folder; Settings says when it's being used.
+Open **Settings** and press **Update yt-dlp**: YouTube changes often and a newer yt-dlp usually fixes it. For videos YouTube only shows to signed-in adults, or if YouTube asks you to sign in, press **Upload cookies.txt** in Settings. **How to get a cookies.txt** there explains it step by step: use the [Get cookies.txt LOCALLY](https://chrome.google.com/webstore/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc) add-on (Chrome, Edge, Brave, Opera) or [cookies.txt](https://addons.mozilla.org/en-GB/firefox/addon/cookies-txt/) (Firefox), sign in to YouTube in a private window, export the youtube.com cookies from youtube.com/robots.txt, then close the private window. A spare Google account is safer than your main one. The file is kept in the data folder and **Remove** deletes it.
 
 ## ⚙️ Configuration
 

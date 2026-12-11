@@ -177,7 +177,28 @@
     <fieldset><legend>yt-dlp (does the searching and downloading)</legend>
       <p>Version <b id="ytVer">?</b> <button id="ytUpdate">Update yt-dlp</button></p>
       <p class="hint">If searches or downloads stop working, update yt-dlp first: YouTube changes often.</p>
-      <p class="hint" id="cookieInfo"></p>
+    </fieldset>
+    <fieldset><legend>YouTube sign-in (cookies.txt)</legend>
+      <p class="hint">Only needed for videos YouTube shows to signed-in adults, or if it starts asking you to sign in to prove you're not a bot.</p>
+      <p><span id="cookieInfo"></span></p>
+      <p><button id="cookieUpload" class="primary">Upload cookies.txt</button> <button id="cookieRemove">Remove</button>
+        <input type="file" id="cookieFile" accept=".txt,text/plain" hidden></p>
+      <details class="howto">
+        <summary>How to get a cookies.txt</summary>
+        <ol>
+          <li>Add a cookies.txt add-on to your browser:
+            <ul>
+              <li><b>Chrome, Edge, Brave or Opera:</b> <a href="https://chrome.google.com/webstore/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc" target="_blank" rel="noopener">Get cookies.txt LOCALLY</a> (Edge, Brave and Opera can add Chrome Web Store add-ons).</li>
+              <li><b>Firefox:</b> <a href="https://addons.mozilla.org/en-GB/firefox/addon/cookies-txt/" target="_blank" rel="noopener">cookies.txt</a></li>
+            </ul>
+            Don't use the Chrome add-on called just "Get cookies.txt" (without LOCALLY): it was taken off the Chrome Web Store as malware.</li>
+          <li>Open a <b>private or incognito</b> window (allow the add-on there) and sign in to YouTube.</li>
+          <li>In that same tab go to <b>youtube.com/robots.txt</b>, then export the cookies for youtube.com with the add-on.</li>
+          <li><b>Close the private window</b> straight away. YouTube changes the cookies of any tab left open, which would stop the file working.</li>
+          <li>Press <b>Upload cookies.txt</b> above and pick the file.</li>
+        </ol>
+        <p class="hint">YouTube can block accounts it thinks are downloading too much, so a spare Google account is safer than your main one. The file is kept in the app's data folder; Remove deletes it.</p>
+      </details>
     </fieldset>
     <div class="dlg-buttons"><button id="setSave" class="primary">Save</button></div>
   </div>
@@ -208,7 +229,7 @@
     <h3>Look</h3>
     <p><b>Look</b> at the top switches between Dark (the usual look), Light, and System (follows your device). This browser remembers the choice.</p>
     <h3>When something stops working</h3>
-    <p>Open Settings and press <b>Update yt-dlp</b>. For videos YouTube only shows to signed-in grown-ups, put a <b>cookies.txt</b> in the app's data folder (see the README).</p>
+    <p>Open Settings and press <b>Update yt-dlp</b>. For videos YouTube only shows to signed-in adults, or if it asks you to sign in, use <b>Upload cookies.txt</b> in Settings: <b>How to get a cookies.txt</b> there walks you through it for Chrome, Edge, Firefox and the rest.</p>
   </div>
 </dialog>
 

@@ -217,6 +217,28 @@ router.put('/settings', (req, res) => {
   return res.json(settings());
 });
 
+// cookies.txt: lets yt-dlp see videos YouTube only shows when signed in. Kept in the data folder,
+// readable by the app only.
+router.post('/cookies', express.text({ type: '*/*', limit: '2mb' }), (req, res) => {
+  const text = String(req.body || '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+  const first = text.split('\n', 1)[0].trim();
+  const looksRight = /^# (Netscape )?HTTP Cookie File/i.test(first) ||
+    text.split('\n').some((l) => !l.startsWith('#') && l.split('\t').length === 7);
+  if (!looksRight) {
+    return res.status(400).json({ error: "That doesn't look like a cookies.txt file (Netscape format). Export it again with one of the add-ons in Settings." });
+  }
+  if (!/youtube\.com/i.test(text)) {
+    return res.status(400).json({ error: 'That cookies.txt has no YouTube cookies in it. Export it while on youtube.com.' });
+  }
+  fs.writeFileSync(COOKIES, text.endsWith('\n') ? text : `${text}\n`, { mode: 0o600 });
+  return res.json({ ok: true });
+});
+
+router.delete('/cookies', (_req, res) => {
+  fs.rmSync(COOKIES, { force: true });
+  res.json({ ok: true });
+});
+
 router.post('/ytdlp/update', wrap(async (_req, res) => {
   try {
     const y = await updateYtdlp();

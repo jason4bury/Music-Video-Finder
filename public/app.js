@@ -143,7 +143,8 @@
       if (state.lastNew && !nc.running && state.tab === 'newvids') loadNew();
       state.lastNew = nc.running;
       $('ytVer').textContent = s.ytdlp || 'not working';
-      $('cookieInfo').textContent = s.cookies ? 'cookies.txt found and in use.' : 'No cookies.txt (only needed for age-restricted videos).';
+      $('cookieInfo').innerHTML = s.cookies ? '<b>cookies.txt is in use.</b>' : 'No cookies.txt yet.';
+      $('cookieRemove').hidden = !s.cookies;
       // Refresh the list when a scan or a Find matches run has just finished.
       if ((state.lastScan && !scan.running) || (state.lastFinder && !f.running)) {
         loadSongs(true);
@@ -699,6 +700,30 @@
       toast('Settings saved');
     }).catch(function (e) { toast(e.message); });
   });
+  $('cookieUpload').addEventListener('click', function () { $('cookieFile').click(); });
+  $('cookieFile').addEventListener('change', function () {
+    var f = $('cookieFile').files[0];
+    $('cookieFile').value = '';
+    if (!f) return;
+    if (f.size > 2 * 1024 * 1024) return toast('That file is too big to be a cookies.txt');
+    f.text().then(function (text) {
+      return fetch('/api/cookies', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: text });
+    }).then(function (r) {
+      return r.json().then(function (d) {
+        if (!r.ok) throw new Error(d.error || 'Upload failed');
+        toast('cookies.txt uploaded and in use');
+        loadStatus();
+      });
+    }).catch(function (e) { toast(e.message); });
+  });
+  $('cookieRemove').addEventListener('click', function () {
+    if (!confirm('Remove the cookies.txt? Videos that need you signed in will stop working.')) return;
+    api('DELETE', '/api/cookies').then(function () {
+      toast('cookies.txt removed');
+      loadStatus();
+    });
+  });
+
   $('ytUpdate').addEventListener('click', function () {
     var b = $('ytUpdate');
     b.disabled = true;

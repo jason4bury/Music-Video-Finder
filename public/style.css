@@ -245,6 +245,11 @@ fieldset { border: 1px solid var(--border); border-radius: var(--radius); paddin
 legend { color: var(--dim); padding: 0 4px; }
 fieldset p { margin: 4px 0; }
 .dlg-buttons { display: flex; justify-content: flex-end; gap: 8px; }
+.howto { margin: 6px 0 4px; }
+.howto summary { cursor: pointer; color: var(--accent); }
+.howto ol { margin: 8px 0; padding-left: 22px; }
+.howto li { margin: 5px 0; }
+.howto ul { margin: 4px 0; padding-left: 18px; }
 .helptext h3 { margin: 14px 0 4px; color: var(--accent); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
 .helptext p, .helptext li { margin: 4px 0; }
 .about { text-align: center; }
