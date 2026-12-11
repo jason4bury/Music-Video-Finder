@@ -117,7 +117,7 @@ router.post('/find', (req, res) => {
   // Missing songs, or with Show "below 720p", the videos you have that could be sharper.
   const show = req.body.show === 'lowq' || req.body.show === 'better' ? 'lowq' : 'missing';
   const list = filterSongs(songList(), { ...req.body, show }).filter((s) => req.body.again || !s.best);
-  const max = Math.min(1000, parseInt(req.body.max, 10) || 200);
+  const max = Math.min(2000, parseInt(req.body.max, 10) || 1000);
   findAll(list.slice(0, max));
   return res.json({ ok: true, songs: Math.min(list.length, max) });
 });

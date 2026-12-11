@@ -5,6 +5,7 @@ const { ytdlp, commonArgs, scoreResult } = require('./ytdlp');
 const { execFile } = require('child_process');
 const { matchKey, normaliseArtist } = require('./match');
 const { videoIndex, findVideo } = require('./library');
+const { scanState } = require('./scanner');
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const state = { running: false, done: 0, total: 0, found: 0, current: '', stopRequested: false };
@@ -106,7 +107,8 @@ async function runCheck() {
       state.done++;
       await new Promise((r) => setTimeout(r, 1500));
     }
-    if (!state.stopRequested) setSetting('lastNewCheck', new Date().toISOString());
+    // A check that had no artists to look at (folders not read yet) doesn't count as done.
+    if (!state.stopRequested && artists.length) setSetting('lastNewCheck', new Date().toISOString());
     console.log(`New videos check: ${state.found} new video(s) from ${state.done} artist(s)`);
   } finally {
     state.running = false;
@@ -124,12 +126,13 @@ function checkNow() {
 // Runs the check when a week has passed since the last one (looked at every hour).
 function startWeekly() {
   const tick = () => {
-    if (!getSetting('weeklyCheck', true) || state.running) return;
+    // Waits for the folders to be read first, so it knows your artists.
+    if (!getSetting('weeklyCheck', true) || state.running || scanState().running || !artistsToCheck().length) return;
     const last = Date.parse(getSetting('lastNewCheck', '')) || 0;
     if (Date.now() - last >= WEEK_MS) checkNow();
   };
-  setTimeout(tick, 2 * 60 * 1000); // after the first scan has had time to finish
-  setInterval(tick, 60 * 60 * 1000);
+  setTimeout(tick, 2 * 60 * 1000);
+  setInterval(tick, 15 * 60 * 1000);
 }
 
 function list() {

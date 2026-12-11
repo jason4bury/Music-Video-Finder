@@ -6,6 +6,17 @@ v<major>.<minor> (two-digit minor) to match the Git tags and Docker image tags.
 
 ## [Unreleased]
 
+## [1.01] - 2026-12-11
+
+### Fixed
+- The first weekly New videos check could run before your folders had been read, find no
+  artists, and then wait a week. It now waits for the first read and only counts a check that
+  looked at your artists.
+
+### Changed
+- Find matches looks at up to 1,000 songs at a time (was 200), so "Have, but below 720p" for a
+  big collection can be done in one go.
+
 ## [1.00] - 2026-12-11
 
 ### Added
