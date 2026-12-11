@@ -693,11 +693,10 @@
     $('setHeight').value = String(state.settings.maxHeight);
     kindTicks($('setKinds'), state.settings.include);
     $('setWeekly').checked = state.settings.weeklyCheck !== false;
-    $('setPlaylist').checked = state.settings.keepPlaylist !== false;
     $('settingsDlg').showModal();
   });
   $('setSave').addEventListener('click', function () {
-    api('PUT', '/api/settings', { maxHeight: +$('setHeight').value, include: tickedKinds($('setKinds')), weeklyCheck: $('setWeekly').checked, keepPlaylist: $('setPlaylist').checked }).then(function (s) {
+    api('PUT', '/api/settings', { maxHeight: +$('setHeight').value, include: tickedKinds($('setKinds')), weeklyCheck: $('setWeekly').checked }).then(function (s) {
       state.settings = s;
       $('settingsDlg').close();
       toast('Settings saved');

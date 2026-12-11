@@ -6,6 +6,12 @@ v<major>.<minor> (two-digit minor) to match the Git tags and Docker image tags.
 
 ## [Unreleased]
 
+## [1.07] - 2026-12-11
+
+### Removed
+- The playlist of downloads (and its tick in Settings). The playlist file it made in
+  `_Playlists` is deleted when the app starts, and the folder too if nothing else is in it.
+
 ## [1.06] - 2026-12-11
 
 ### Changed

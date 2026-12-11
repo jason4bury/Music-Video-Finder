@@ -8,7 +8,7 @@ const MUSIC_PATH = process.env.MUSIC_PATH || '/music';
 const VIDEO_PATH = process.env.VIDEO_PATH || '/videos';
 
 // Folders the app makes inside the music video folder: old copies kept after a better one is
-// downloaded, and the downloads playlist. Neither counts as part of the collection.
+// downloaded (and _Playlists, which earlier versions used). Not part of the collection.
 const OWN_FOLDERS = new Set(['_Replaced', '_Playlists']);
 
 const SONG_EXTS = new Set(['.mp3', '.m4a', '.flac', '.ogg', '.opus', '.wma', '.aac', '.wav']);

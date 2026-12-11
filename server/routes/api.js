@@ -22,7 +22,6 @@ function settings() {
     maxHeight: getSetting('maxHeight', 1080),
     include: getSetting('include', []),
     weeklyCheck: getSetting('weeklyCheck', true),
-    keepPlaylist: getSetting('keepPlaylist', true),
   };
 }
 
@@ -210,10 +209,6 @@ router.put('/settings', (req, res) => {
   }
   if (Array.isArray(b.include)) setSetting('include', b.include.filter((k) => KINDS.includes(k)));
   if (typeof b.weeklyCheck === 'boolean') setSetting('weeklyCheck', b.weeklyCheck);
-  if (typeof b.keepPlaylist === 'boolean') {
-    setSetting('keepPlaylist', b.keepPlaylist);
-    downloader.writePlaylist();
-  }
   return res.json(settings());
 });
 

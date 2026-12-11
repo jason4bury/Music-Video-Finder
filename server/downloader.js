@@ -82,33 +82,15 @@ function keepOldCopy(oldPath) {
   db.prepare('DELETE FROM videos WHERE filepath = ?').run(oldPath);
 }
 
-// Keeps <music videos>/_Playlists/Music Video Finder downloads.m3u8 up to date: every video this
-// app downloaded that is still there, newest first. Paths are relative, so it works from any
-// computer that sees the folder. Playlist Maker's "Import playlists" turns it into a playlist of
-// the same songs from your music; video players play it as it is.
-const PLAYLIST_DIR = () => path.join(VIDEO_PATH, '_Playlists');
-const PLAYLIST_NAME = 'Music Video Finder downloads.m3u8';
-function writePlaylist() {
+// Earlier versions kept a playlist of downloads in <music videos>/_Playlists. That's gone: this
+// tidies away the file it made, and the folder if nothing else is in it.
+function removeOldPlaylist() {
   try {
-    const file = path.join(PLAYLIST_DIR(), PLAYLIST_NAME);
-    if (!getSetting('keepPlaylist', true)) {
-      fs.rmSync(file, { force: true });
-      return;
-    }
-    const rows = db.prepare("SELECT artist, title, filepath FROM downloads WHERE status = 'done' AND filepath IS NOT NULL ORDER BY finished_at DESC, id DESC").all();
-    const seen = new Set();
-    const lines = ['#EXTM3U', '#PLAYLIST:Music Video Finder downloads'];
-    for (const r of rows) {
-      if (seen.has(r.filepath) || !fs.existsSync(r.filepath)) continue;
-      seen.add(r.filepath);
-      lines.push(`#EXTINF:-1,${r.artist} - ${r.title}`);
-      lines.push(path.relative(PLAYLIST_DIR(), r.filepath).split(path.sep).join('/'));
-    }
-    if (seen.size === 0) return;
-    fs.mkdirSync(PLAYLIST_DIR(), { recursive: true });
-    fs.writeFileSync(file, `${lines.join('\n')}\n`, 'utf8');
+    const dir = path.join(VIDEO_PATH, '_Playlists');
+    fs.rmSync(path.join(dir, 'Music Video Finder downloads.m3u8'), { force: true });
+    if (fs.existsSync(dir) && fs.readdirSync(dir).length === 0) fs.rmdirSync(dir);
   } catch (err) {
-    console.error(`Couldn't write the downloads playlist: ${err.message}`);
+    console.error(`Couldn't remove the old downloads playlist: ${err.message}`);
   }
 }
 
@@ -188,7 +170,6 @@ async function runOne(row) {
     fs.rmSync(work, { recursive: true, force: true });
     const height = await addVideo(file);
     setRow(row.id, { status: 'done', progress: 100, filepath: file, height, finished_at: new Date().toISOString() });
-    writePlaylist();
     db.prepare('DELETE FROM best_matches WHERE match_key = ?').run(matchKey(row.artist, row.title));
   } catch (err) {
     setRow(row.id, { status: 'failed', error: err.message.slice(0, 500) });
@@ -250,8 +231,9 @@ function resume(id) {
 // After a restart, anything that was mid-download goes back in the queue (it carries on from
 // where it got to).
 function start() {
+  removeOldPlaylist();
   db.prepare("UPDATE downloads SET status = 'queued' WHERE status IN ('downloading', 'finishing')").run();
   setImmediate(pump);
 }
 
-module.exports = { enqueue, stop, resume, start, pump, safeName, targetPath, writePlaylist };
+module.exports = { enqueue, stop, resume, start, pump, safeName, targetPath };
