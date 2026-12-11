@@ -1,0 +1,36 @@
+# Music Video Finder
+# 1. Change the two folder paths under "volumes" to your own music and music video folders.
+# 2. Copy .env.example to .env next to this file and fill it in.
+# 3. Run: docker compose up -d   then open http://<your-server>:3090
+services:
+
+  music-video-finder:
+    image: jason4bury/music-video-finder:latest
+    container_name: music-video-finder
+    # App settings (rescan time, sign-in, TRUST_PROXY) come from .env.
+    env_file:
+      - .env
+    # Fixed container-side values. These override anything with the same name in .env.
+    environment:
+      PORT: 3220
+      MUSIC_PATH: /music
+      VIDEO_PATH: /videos
+      DATA_DIR: /data
+      SCAN_ON_START: "true"
+    volumes:
+      # Database, download queue and settings, in a Docker volume. To keep them in a folder instead,
+      # replace music-video-finder-data with a path such as D:/Docker/music-video-finder.
+      - music-video-finder-data:/data
+      # Your songs (MP3, M4A, FLAC...). Read-only: the app only reads their tags.
+      # Windows: D:/Music   Linux/NAS: /volume1/music
+      - /path/to/music:/music:ro
+      # Your music videos, one subfolder per artist. Downloads are saved here, so it is not read-only.
+      # Windows: D:/Music Videos   Linux/NAS: /volume1/music-videos
+      - /path/to/music-videos:/videos
+    ports:
+      # Change the first number to use a different port on the host.
+      - "3090:3220"
+    restart: unless-stopped
+
+volumes:
+  music-video-finder-data:

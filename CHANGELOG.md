@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to Music Video Finder are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), with versions in the form
+v<major>.<minor> (two-digit minor) to match the Git tags and Docker image tags.
+
+## [Unreleased]
+
+## [1.00] - 2026-12-11
+
+### Added
+- First release. Reads the tags of your songs (MP3, M4A, FLAC, OGG, Opus, WMA, AAC, WAV) and
+  your music video folder (one folder per artist), and marks each song Have, Missing or Not
+  wanted. Names written a little differently still match, and the same song on several albums
+  counts once.
+- Songs tab with search (and Clear), Show (Missing, Match found, Have, Not wanted, All),
+  decade buttons with missing counts, Year and Genre.
+- Artists tab: songs, have and missing per artist, sorted A to Z or by most missing.
+- Find matches: searches YouTube with yt-dlp for every missing song shown and keeps the best
+  video for each. Official videos, VEVO, the artist's own channel and sharper pictures come
+  first; lyric, live, cover, audio-only, remix and reaction videos are hidden unless ticked.
+- Choices for one song: every result with picture quality, a preview in the page, Download and
+  Use as match.
+- Search tab for any song or artist, with the name to save it under.
+- Download queue, one at a time, with progress, Pause, Carry on, Cancel and Try again. Saved as
+  Artist/Artist - Title.mp4 with artist, title, year, genre and cover picture inside the file;
+  nothing is overwritten.
+- Settings: best picture quality (720p to 4K), kinds to show when searching, Update yt-dlp.
+  Optional cookies.txt for age-restricted videos.
+- Light, Dark or Follow Windows; Help; About; version in the title; sign-in with lockout;
+  /healthz health check.

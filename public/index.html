@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music Video Finder</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<script src="/look.js"></script>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><img src="/icon-64.png" alt=""><span id="appTitle">Music Video Finder</span></div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="songs">Songs</button>
+    <button class="tab" data-tab="artists">Artists</button>
+    <button class="tab" data-tab="search">Search</button>
+    <button class="tab" data-tab="downloads">Downloads <span class="badge" id="dlBadge" hidden></span></button>
+  </nav>
+  <div class="top-actions">
+    <button id="rescanBtn" title="Read the music and music video folders again">Rescan</button>
+    <button id="settingsBtn">Settings</button>
+    <select id="lookSel" title="Look">
+      <option value="system">Follow Windows</option>
+      <option value="light">Light</option>
+      <option value="dark">Dark</option>
+    </select>
+    <button id="helpBtn">Help</button>
+    <button id="aboutBtn">About</button>
+    <button id="logoutBtn">Sign out</button>
+  </div>
+</header>
+
+<div class="statusbar">
+  <span id="totals">Loading…</span>
+  <span id="scanInfo"></span>
+  <span id="finderInfo"></span>
+</div>
+
+<main>
+  <!-- Songs -->
+  <section id="tab-songs" class="panel active">
+    <div class="filters">
+      <div class="searchbox"><input id="songQ" type="search" placeholder="Search artist, title or album"><button class="clear" data-clear="songQ" title="Clear">×</button></div>
+      <label>Show
+        <select id="showSel">
+          <option value="missing">Missing a video</option>
+          <option value="found">Match found, not downloaded</option>
+          <option value="have">Have a video</option>
+          <option value="notwanted">Not wanted</option>
+          <option value="all">All songs</option>
+        </select>
+      </label>
+      <label>Year <select id="yearSel"><option value="">Any</option></select></label>
+      <label>Genre <select id="genreSel"><option value="">Any</option></select></label>
+      <span id="artistChip" class="chip" hidden></span>
+    </div>
+    <div class="decades" id="decades"></div>
+    <div class="actions">
+      <label class="tickall"><input type="checkbox" id="tickAll"> Tick all with a match</label>
+      <button id="downloadTicked" class="primary" disabled>Download ticked</button>
+      <button id="notWantedTicked" disabled>Not wanted</button>
+      <span class="grow"></span>
+      <button id="findBtn" class="primary" title="Search online for the best video for each missing song shown">Find matches for these</button>
+      <button id="stopFindBtn" hidden>Stop finding</button>
+    </div>
+    <div class="count" id="songCount"></div>
+    <table class="list">
+      <thead><tr><th></th><th>Artist</th><th>Title</th><th>Year</th><th>Genre</th><th>Video</th><th>Best match online</th></tr></thead>
+      <tbody id="songRows"></tbody>
+    </table>
+    <button id="moreSongs" class="more" hidden>Show more</button>
+  </section>
+
+  <!-- Artists -->
+  <section id="tab-artists" class="panel">
+    <div class="filters">
+      <div class="searchbox"><input id="artistQ" type="search" placeholder="Search artists"><button class="clear" data-clear="artistQ" title="Clear">×</button></div>
+      <label>Sort
+        <select id="artistSort"><option value="name">A to Z</option><option value="missing">Most missing</option></select>
+      </label>
+    </div>
+    <table class="list">
+      <thead><tr><th>Artist</th><th>Songs</th><th>Have a video</th><th>Missing</th><th class="barcol"></th></tr></thead>
+      <tbody id="artistRows"></tbody>
+    </table>
+  </section>
+
+  <!-- Search -->
+  <section id="tab-search" class="panel">
+    <p class="hint">Look up any song or artist, including ones that aren't in your music.</p>
+    <form id="freeForm" class="filters">
+      <div class="searchbox wide"><input id="freeQ" type="search" placeholder="For example: Duran Duran Rio, or 1985 official music video"><button type="button" class="clear" data-clear="freeQ" title="Clear">×</button></div>
+      <button class="primary" type="submit">Search</button>
+    </form>
+    <div id="freeResults" class="results"></div>
+  </section>
+
+  <!-- Downloads -->
+  <section id="tab-downloads" class="panel">
+    <div class="actions">
+      <span id="dlSummary"></span>
+      <span class="grow"></span>
+      <button id="clearDone">Clear finished</button>
+    </div>
+    <div id="dlRows"></div>
+  </section>
+</main>
+
+<!-- One song: the online choices -->
+<dialog id="lookDlg" class="wide">
+  <form method="dialog" class="dlg-head"><h2 id="lookTitle"></h2><button class="x" title="Close">×</button></form>
+  <div class="filters">
+    <div class="searchbox wide"><input id="lookQ" type="search" placeholder="Search words"><button class="clear" data-clear="lookQ" title="Clear">×</button></div>
+    <button id="lookSearch" class="primary">Search again</button>
+    <button id="lookNotWanted">Not wanted</button>
+  </div>
+  <div class="kinds" id="lookKinds"></div>
+  <div id="lookPreview" class="preview" hidden></div>
+  <div id="lookResults" class="results"></div>
+</dialog>
+
+<!-- Name a download from the Search tab -->
+<dialog id="nameDlg">
+  <form method="dialog" class="dlg-head"><h2>Save as</h2><button class="x" value="cancel" title="Close">×</button></form>
+  <form id="nameForm" class="form">
+    <label>Artist <input id="nameArtist" required></label>
+    <label>Title <input id="nameTitle" required></label>
+    <label>Year <input id="nameYear" inputmode="numeric" maxlength="4"></label>
+    <p class="hint" id="namePath"></p>
+    <div class="dlg-buttons"><button type="button" id="nameCancel">Cancel</button><button class="primary" type="submit">Download</button></div>
+  </form>
+</dialog>
+
+<dialog id="settingsDlg">
+  <form method="dialog" class="dlg-head"><h2>Settings</h2><button class="x" title="Close">×</button></form>
+  <div class="form">
+    <label>Best picture quality to download
+      <select id="setHeight">
+        <option value="720">720p</option><option value="1080">1080p (Full HD)</option>
+        <option value="1440">1440p</option><option value="2160">2160p (4K)</option>
+      </select>
+    </label>
+    <p class="hint">If a video isn't available that big, the best it has is downloaded.</p>
+    <fieldset><legend>Also show these when searching</legend><div class="kinds" id="setKinds"></div></fieldset>
+    <fieldset><legend>yt-dlp (does the searching and downloading)</legend>
+      <p>Version <b id="ytVer">?</b> <button id="ytUpdate">Update yt-dlp</button></p>
+      <p class="hint">If searches or downloads stop working, update yt-dlp first: YouTube changes often.</p>
+      <p class="hint" id="cookieInfo"></p>
+    </fieldset>
+    <div class="dlg-buttons"><button id="setSave" class="primary">Save</button></div>
+  </div>
+</dialog>
+
+<dialog id="helpDlg" class="wide">
+  <form method="dialog" class="dlg-head"><h2>Help</h2><button class="x" title="Close">×</button></form>
+  <div class="helptext">
+    <h3>What it does</h3>
+    <p>Music Video Finder reads the tags of your songs, looks at your music video folder, and shows which songs have a video and which are missing one. It then finds the missing videos online and downloads them into your music video folder, named <b>Artist\Artist - Title.mp4</b>.</p>
+    <h3>Songs</h3>
+    <ul>
+      <li><b>Show</b> picks Missing, Match found, Have a video, Not wanted or All. The decade buttons, Year and Genre narrow it down, using the year and genre in your song tags.</li>
+      <li><b>Find matches for these</b> searches online for every missing song shown (up to 200 at a time) and keeps the best video for each. It takes a few seconds a song; you can carry on while it works.</li>
+      <li>Tick the matches you like and press <b>Download ticked</b>. Click a song to see all the choices, preview them and pick a different one.</li>
+      <li><b>Not wanted</b> stops a song showing as missing. Show Not wanted to put one back.</li>
+    </ul>
+    <h3>Choosing the right video</h3>
+    <p>Official videos, VEVO and the artist's own channel come first. Lyric videos, live versions, covers and karaoke, audio-only uploads, remixes and reaction videos are hidden unless you tick them. The picture quality (720p, 1080p, 4K) is checked when you open a song.</p>
+    <h3>Downloads</h3>
+    <p>One video downloads at a time. Pause carries on later from where it stopped; Cancel throws the part-done file away. Finished videos show as Have straight away, and Music Video Cataloguer picks them up on its next scan.</p>
+    <h3>When something stops working</h3>
+    <p>Open Settings and press <b>Update yt-dlp</b>. For videos YouTube only shows to signed-in grown-ups, put a <b>cookies.txt</b> in the app's data folder (see the README).</p>
+  </div>
+</dialog>
+
+<dialog id="aboutDlg">
+  <form method="dialog" class="dlg-head"><h2>About</h2><button class="x" title="Close">×</button></form>
+  <div class="about">
+    <img src="/icon-64.png" alt="">
+    <h3 id="aboutName">Music Video Finder</h3>
+    <p id="aboutVer"></p>
+    <p>Matches your songs against your music videos, then finds and downloads the missing videos.</p>
+    <p id="aboutCopy"></p>
+    <p><a id="aboutLink" href="#" target="_blank" rel="noopener">GitHub page</a> · MIT licence</p>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>
