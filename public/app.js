@@ -89,10 +89,11 @@
     document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === name); });
     document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'tab-' + name); });
     if (name === 'artists') loadArtists();
-    if (name === 'downloads') loadDownloads();
+    if (name === 'downloads') { loadDownloads(); $('dlBar').hidden = true; } else loadStatus();
     if (name === 'newvids') loadNew();
     if (name === 'search') $('freeQ').focus();
   }
+  $('dlBar').addEventListener('click', function () { showTab('downloads'); });
   document.querySelectorAll('.tab').forEach(function (b) {
     b.addEventListener('click', function () { showTab(b.dataset.tab); });
   });
@@ -131,6 +132,18 @@
       $('findBtn').hidden = f.running;
       $('stopFindBtn').hidden = !f.running;
       var active = (s.downloads.queued || 0) + (s.downloads.downloading || 0) + (s.downloads.finishing || 0);
+      // Downloading now: shown under the top bar on every tab but Downloads.
+      var cur = s.current;
+      $('dlBar').hidden = !cur || state.tab === 'downloads';
+      if (cur) {
+        var queued = (s.downloads.queued || 0);
+        $('dlNow').textContent = (cur.status === 'finishing' ? 'Finishing ' : 'Downloading ') + cur.artist + ' - ' + cur.title + '…';
+        $('dlMore').textContent = Math.floor(cur.progress || 0) + '%' +
+          (cur.speed && cur.status === 'downloading' ? ' · ' + cur.speed : '') +
+          (cur.eta && cur.eta !== 'NA' && cur.status === 'downloading' ? ' · ' + cur.eta + ' left' : '') +
+          (queued ? ' · ' + queued + ' more waiting' : '');
+        $('dlFill').style.width = (cur.progress || 0) + '%';
+      }
       $('dlBadge').hidden = !active;
       $('dlBadge').textContent = active;
       $('newBadge').hidden = !s.newVideos;

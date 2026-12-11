@@ -6,6 +6,12 @@ v<major>.<minor> (two-digit minor) to match the Git tags and Docker image tags.
 
 ## [Unreleased]
 
+## [1.08] - 2026-12-11
+
+### Added
+- While a video downloads, a bar under the top bar shows which one, how far it's got, the speed,
+  time left and how many more are waiting, on every tab. Click it to open Downloads.
+
 ## [1.07] - 2026-12-11
 
 ### Removed

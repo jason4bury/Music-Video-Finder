@@ -32,6 +32,8 @@ router.get('/status', wrap(async (_req, res) => {
     scan: scanState(),
     finder: finderState(),
     downloads: Object.fromEntries(counts.map((c) => [c.status, c.n])),
+    // The one being downloaded now, for the bar under the top bar.
+    current: db.prepare("SELECT artist, title, status, progress, speed, eta FROM downloads WHERE status IN ('downloading','finishing') ORDER BY id LIMIT 1").get() || null,
     ytdlp: y.version,
     newVideos: newVideos.count(),
     newCheck: newVideos.checkState(),
