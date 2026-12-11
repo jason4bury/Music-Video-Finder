@@ -6,7 +6,7 @@
 
 A self-hosted web app that matches your songs against your music videos, then finds and downloads the missing videos, run in Docker.
 
-![Version](https://img.shields.io/badge/version-v1.04-blue)
+![Version](https://img.shields.io/badge/version-v1.05-blue)
 ![Platform](https://img.shields.io/badge/platform-Docker-2496ED?logo=docker&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white)
 ![Licence](https://img.shields.io/badge/licence-MIT-green)
@@ -26,7 +26,7 @@ Music Video Finder reads the tags of your songs (MP3, M4A, FLAC and more), looks
 - **Downloads**: one at a time, with progress, Pause (carries on later from where it stopped), Cancel and Try again. Videos are saved as `Artist/Artist - Title.mp4` in your music video folder, with the artist, title, year, genre and cover picture inside the file. Nothing is ever overwritten.
 - **Not wanted**: stops a song showing as missing. Show Not wanted to put it back.
 - **Better copies**: the picture size of every video you have is read, so Show **Have, but below 720p** lists the fuzzy ones. Find matches looks for sharper official copies, and **Better copy found** lists them. Downloading one moves your old file into `_Replaced` in your music video folder, never deletes it.
-- **New videos**: once a week the app looks at the newest uploads on the official channel of each artist in your music video folder and lists the official videos you don't have yet. **Check now** does it straight away; **Hide** takes one off the list.
+- **New videos**: once a week the app looks at the newest uploads on the official channel of each artist in your music video folder and lists the official videos of songs you have in your music folder but no video of yet. **Check now** does it straight away; **Hide** takes one off the list.
 - **Playlist of downloads**: every download is added to `_Playlists/Music Video Finder downloads.m3u8` in your music video folder. Video players play it as it is, and Playlist Maker's **Import playlists** turns it into a playlist of the same songs from your music.
 - **Works with Music Video Cataloguer**: it uses the same one-folder-per-artist layout (and your own spelling of an artist's folder, if you have one), so new videos turn up there on its next scan. The `_Replaced` and `_Playlists` folders are skipped by both apps.
 - **Update yt-dlp** from Settings, as YouTube changes often. The update is kept in the data folder, so it survives a restart.

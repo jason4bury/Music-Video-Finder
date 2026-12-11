@@ -1,5 +1,5 @@
 // The weekly check: looks for the newest official videos from the artists in your music video
-// folder, and lists the ones you don't have yet on the New videos tab.
+// folder, and lists the ones of songs you have but no video of yet on the New videos tab.
 const { db, getSetting, setSetting } = require('./db');
 const { ytdlp, commonArgs, scoreResult } = require('./ytdlp');
 const { execFile } = require('child_process');
@@ -64,6 +64,27 @@ async function newestUploads(bin, artist) {
   return (json.entries || []).map((e) => ({ ...e, channel: e.channel || json.channel || json.title || '' }));
 }
 
+// Your songs, so only videos of songs you have (as MP3 or other music files) are listed.
+// Matched the same way as songs and videos: an artist name that contains the other counts
+// ("Killers" and "The Killers").
+function songIndex() {
+  const exact = new Set();
+  const byTitle = new Map();
+  for (const { match_key: key } of db.prepare('SELECT DISTINCT match_key FROM songs').all()) {
+    exact.add(key);
+    const [a, t] = key.split('|');
+    if (!byTitle.has(t)) byTitle.set(t, []);
+    byTitle.get(t).push(a);
+  }
+  return { exact, byTitle };
+}
+
+function haveSong(songs, key) {
+  if (songs.exact.has(key)) return true;
+  const [a, t] = key.split('|');
+  return !!(a && t && (songs.byTitle.get(t) || []).some((sa) => sa && (sa.includes(a) || a.includes(sa))));
+}
+
 // The artists to check: the folders in your music video folder (where you already collect them).
 function artistsToCheck() {
   return db.prepare("SELECT artist, COUNT(*) n FROM videos WHERE artist <> '' GROUP BY artist COLLATE NOCASE ORDER BY artist COLLATE NOCASE").all().map((r) => r.artist);
@@ -82,6 +103,7 @@ async function runCheck() {
       state.current = artist;
       try {
         const index = videoIndex();
+        const songs = songIndex();
         // Songs you already have a video of under a different artist folder name count too.
         const queued = new Set(db.prepare('SELECT video_id FROM downloads').all().map((r) => r.video_id));
         for (const e of await newestUploads(bin, artist)) {
@@ -97,7 +119,10 @@ async function runCheck() {
           // Solo or side projects posted on the band's channel ("Roger Taylor - ..." on Queen's)
           // don't count: the artist's name has to be in the video's title.
           if (!String(e.title).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '').includes(normaliseArtist(artist))) continue;
-          if (findVideo(index, matchKey(artist, title))) continue;
+          const key = matchKey(artist, title);
+          if (findVideo(index, key)) continue;
+          // Only songs you have in your music folder.
+          if (!haveSong(songs, key)) continue;
           const info = add.run(e.id, artist, title, e.title, e.channel || e.uploader || '', e.duration || null, `https://i.ytimg.com/vi/${e.id}/mqdefault.jpg`);
           if (info.changes) state.found++;
         }
@@ -136,10 +161,15 @@ function startWeekly() {
 }
 
 function list() {
-  // A video you've got since it was found drops off the list.
+  // A video you've got since it was found drops off the list, and so does one of a song that
+  // isn't in your music folder.
   const index = videoIndex();
+  const songs = songIndex();
   return db.prepare('SELECT * FROM new_videos ORDER BY hidden, found_at DESC, artist COLLATE NOCASE').all()
-    .filter((v) => !findVideo(index, matchKey(v.artist, v.title)));
+    .filter((v) => {
+      const key = matchKey(v.artist, v.title);
+      return haveSong(songs, key) && !findVideo(index, key);
+    });
 }
 
 function count() {

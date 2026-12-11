@@ -6,6 +6,12 @@ v<major>.<minor> (two-digit minor) to match the Git tags and Docker image tags.
 
 ## [Unreleased]
 
+## [1.05] - 2026-12-11
+
+### Changed
+- New videos only lists videos of songs you have in your music folder. Videos already found
+  of songs you don't have drop off the list.
+
 ## [1.04] - 2026-12-11
 
 ### Added
