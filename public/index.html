@@ -34,6 +34,10 @@
   </div>
 </header>
 
+<div class="readbar" id="readBar" hidden>
+  <div class="readtext"><b id="readStage"></b> <span id="readCount"></span></div>
+  <div class="bar"><div id="readFill"></div></div>
+</div>
 <div class="statusbar">
   <span id="totals">Loading…</span>
   <span id="scanInfo"></span>
@@ -156,9 +160,12 @@
   <div class="form">
     <label>Best picture quality to download
       <select id="setHeight">
-        <option value="360">360p (smallest files)</option><option value="480">480p</option>
-        <option value="720">720p</option><option value="1080">1080p (Full HD)</option>
-        <option value="1440">1440p</option><option value="2160">2160p (4K)</option>
+        <option value="2160">2160p (4K)</option>
+        <option value="1440">1440p</option>
+        <option value="1080">1080p (Full HD)</option>
+        <option value="720">720p</option>
+        <option value="480">480p</option>
+        <option value="360">360p (smallest files)</option>
       </select>
     </label>
     <p class="hint">If a video isn't available that big, the best it has is downloaded.</p>

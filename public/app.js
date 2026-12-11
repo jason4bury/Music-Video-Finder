@@ -111,9 +111,18 @@
   function loadStatus() {
     return api('GET', '/api/status').then(function (s) {
       var scan = s.scan;
-      $('scanInfo').innerHTML = scan.running
-        ? esc(scan.stage) + (scan.total ? ' ' + scan.done + ' of ' + scan.total : '') + '…'
-        : scan.warning ? '<span class="warn">' + esc(scan.warning) + '</span>' : '';
+      $('scanInfo').innerHTML = !scan.running && scan.warning ? '<span class="warn">' + esc(scan.warning) + '</span>' : '';
+      // Progress of reading the folders, with a bar.
+      $('readBar').hidden = !scan.running;
+      if (scan.running) {
+        var pct = scan.total ? Math.floor((scan.done / scan.total) * 100) : 0;
+        var what = /video/i.test(scan.stage) ? 'music videos' : 'songs';
+        $('readStage').textContent = (scan.stage || 'Reading your folders') + '…';
+        $('readCount').textContent = scan.total
+          ? scan.done.toLocaleString() + ' of ' + scan.total.toLocaleString() + ' ' + what + ' (' + pct + '%). The lists fill in when it finishes.'
+          : (scan.found ? scan.found.toLocaleString() + ' found so far' : 'Looking through the folders') + '…';
+        $('readFill').style.width = pct + '%';
+      }
       var f = s.finder;
       $('finderInfo').innerHTML = f.running
         ? 'Finding matches: <b>' + f.done + ' of ' + f.total + '</b> (' + f.found + ' found) ' + esc(f.current)
@@ -230,6 +239,7 @@
   }
 
   function emptyText() {
+    if (state.lastScan) return 'Still reading your folders: the list fills in when it finishes.';
     if (state.show === 'missing') return 'Nothing missing here. Try another decade, or Show: All songs.';
     if (state.show === 'found') return 'No matches found yet. Show Missing and press Find matches for these.';
     if (state.show === 'lowq') return 'Every video you have here is 720p or better.';

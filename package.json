@@ -1,7 +1,7 @@
 {
   "name": "music-video-finder",
   "displayName": "Music Video Finder",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Self-hosted Docker web app that matches your MP3s against your music videos, then finds and downloads the missing ones",
   "copyright": "Copyright (c) 2026 Jason Rhodes",
   "author": "Jason Rhodes",

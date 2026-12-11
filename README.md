@@ -6,7 +6,7 @@
 
 A self-hosted web app that matches your songs against your music videos, then finds and downloads the missing videos, run in Docker.
 
-![Version](https://img.shields.io/badge/version-v1.01-blue)
+![Version](https://img.shields.io/badge/version-v1.02-blue)
 ![Platform](https://img.shields.io/badge/platform-Docker-2496ED?logo=docker&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white)
 ![Licence](https://img.shields.io/badge/licence-MIT-green)

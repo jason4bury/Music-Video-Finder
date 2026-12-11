@@ -14,7 +14,7 @@ const OWN_FOLDERS = new Set(['_Replaced', '_Playlists']);
 const SONG_EXTS = new Set(['.mp3', '.m4a', '.flac', '.ogg', '.opus', '.wma', '.aac', '.wav']);
 const VIDEO_EXTS = new Set(['.mp4', '.m4v', '.mkv', '.webm', '.mov', '.avi']);
 
-const state = { running: false, stage: '', done: 0, total: 0, lastRun: null, warning: '', songs: 0, videos: 0 };
+const state = { running: false, stage: '', done: 0, total: 0, found: 0, lastRun: null, warning: '', songs: 0, videos: 0 };
 
 // music-metadata is an ES module, so it is loaded once with import().
 let mmPromise = null;
@@ -24,15 +24,16 @@ function musicMetadata() {
 }
 
 // Every file under a folder with one of the given extensions. Folders that can't be read are
-// noted and skipped rather than stopping the scan.
-function walk(root, exts, unreadable) {
+// noted and skipped rather than stopping the scan. Reads folders without blocking, so the page
+// can still show progress while a big collection is looked through.
+async function walk(root, exts, unreadable) {
   const out = [];
   const stack = [root];
   while (stack.length) {
     const dir = stack.pop();
     let entries;
     try {
-      entries = fs.readdirSync(dir, { withFileTypes: true });
+      entries = await fs.promises.readdir(dir, { withFileTypes: true });
     } catch {
       unreadable.push(dir);
       continue;
@@ -42,7 +43,10 @@ function walk(root, exts, unreadable) {
       if (e.isDirectory() && dir === root && OWN_FOLDERS.has(e.name)) continue;
       const full = path.join(dir, e.name);
       if (e.isDirectory()) stack.push(full);
-      else if (e.isFile() && exts.has(path.extname(e.name).toLowerCase())) out.push(full);
+      else if (e.isFile() && exts.has(path.extname(e.name).toLowerCase())) {
+        out.push(full);
+        state.found = out.length;
+      }
     }
   }
   return out;
@@ -73,20 +77,23 @@ function firstGenre(tags) {
 
 async function scanSongs(unreadable) {
   const { parseFile } = await musicMetadata();
-  const files = walk(MUSIC_PATH, SONG_EXTS, unreadable);
+  Object.assign(state, { stage: 'Finding your songs (step 1 of 2)', total: 0, done: 0, found: 0 });
+  const files = await walk(MUSIC_PATH, SONG_EXTS, unreadable);
   const existing = new Map(db.prepare('SELECT id, filepath, file_mtime FROM songs').all().map((r) => [r.filepath, r]));
   const upsert = db.prepare(`
     INSERT INTO songs (filepath, artist, title, album, year, genre, match_key, file_mtime)
     VALUES (@filepath, @artist, @title, @album, @year, @genre, @match_key, @file_mtime)
     ON CONFLICT(filepath) DO UPDATE SET artist = excluded.artist, title = excluded.title, album = excluded.album,
       year = excluded.year, genre = excluded.genre, match_key = excluded.match_key, file_mtime = excluded.file_mtime`);
-  state.stage = 'Reading song tags';
+  state.stage = 'Reading your songs (step 1 of 2)';
   state.total = files.length;
   state.done = 0;
   const seen = new Set();
   for (const file of files) {
     seen.add(file);
     state.done++;
+    // Let the page ask for progress now and then, even when nothing has changed.
+    if (state.done % 200 === 0) await new Promise((r) => setImmediate(r));
     const mtime = mtimeOf(file);
     const old = existing.get(file);
     if (old && old.file_mtime === mtime) continue;
@@ -123,20 +130,22 @@ function videoHeight(file) {
 }
 
 async function scanVideos(unreadable) {
-  const files = walk(VIDEO_PATH, VIDEO_EXTS, unreadable);
+  Object.assign(state, { stage: 'Finding your music videos (step 2 of 2)', total: 0, done: 0, found: 0 });
+  const files = await walk(VIDEO_PATH, VIDEO_EXTS, unreadable);
   const existing = new Map(db.prepare('SELECT id, filepath, file_mtime, height FROM videos').all().map((r) => [r.filepath, r]));
   const upsert = db.prepare(`
     INSERT INTO videos (filepath, artist, title, match_key, file_mtime, height)
     VALUES (@filepath, @artist, @title, @match_key, @file_mtime, @height)
     ON CONFLICT(filepath) DO UPDATE SET artist = excluded.artist, title = excluded.title,
       match_key = excluded.match_key, file_mtime = excluded.file_mtime, height = excluded.height`);
-  state.stage = 'Looking at your music videos';
+  state.stage = 'Reading your music videos (step 2 of 2)';
   state.total = files.length;
   state.done = 0;
   const seen = new Set();
   for (const file of files) {
     seen.add(file);
     state.done++;
+    if (state.done % 200 === 0) await new Promise((r) => setImmediate(r));
     const rel = path.relative(VIDEO_PATH, file).split(/[\\/]/);
     const folderArtist = rel.length > 1 ? rel[0] : '';
     const { artist, title } = parseVideoName(folderArtist, rel[rel.length - 1]);

@@ -6,6 +6,17 @@ v<major>.<minor> (two-digit minor) to match the Git tags and Docker image tags.
 
 ## [Unreleased]
 
+## [1.02] - 2026-12-11
+
+### Added
+- A progress bar while the app reads your folders: how many songs (step 1) or music videos
+  (step 2) it has read so far, out of how many, with the percentage.
+
+### Changed
+- Best picture quality lists 4K first, down to 360p.
+- Folders are looked through without holding up the page, so it answers straight away during
+  a big first read.
+
 ## [1.01] - 2026-12-11
 
 ### Fixed
