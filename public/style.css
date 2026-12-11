@@ -4,10 +4,10 @@
    capitals), with its own main colour. Dark is the usual look; Light and System come from look.js. */
 :root {
   /* Main colour, picked at build time (no colour setting in the app). */
-  --accent: #E45AA0;
-  --accent-text: #1a1610;
-  --accent-soft: rgba(228, 90, 160, 0.16);
-  --accent-glow: rgba(228, 90, 160, 0.06);
+  --accent: #3CC4B4;
+  --accent-text: #10201e;
+  --accent-soft: rgba(60, 196, 180, 0.16);
+  --accent-glow: rgba(60, 196, 180, 0.06);
   --radius: 3px;
   --font-display: 'Arial Narrow', 'Helvetica Neue Condensed', Impact, sans-serif;
   --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
@@ -26,10 +26,10 @@
   color-scheme: dark;
 }
 :root[data-look="light"] {
-  --accent: #B0186A;
+  --accent: #0E7C70;
   --accent-text: #ffffff;
-  --accent-soft: rgba(176, 24, 106, 0.12);
-  --accent-glow: rgba(176, 24, 106, 0.06);
+  --accent-soft: rgba(14, 124, 112, 0.12);
+  --accent-glow: rgba(14, 124, 112, 0.06);
   --bg: #f4efe5;
   --surface: #fffcf6;
   --surface-2: #ede6d8;
@@ -46,10 +46,10 @@
 }
 @media (prefers-color-scheme: light) {
   :root[data-look="system"] {
-  --accent: #B0186A;
+  --accent: #0E7C70;
   --accent-text: #ffffff;
-  --accent-soft: rgba(176, 24, 106, 0.12);
-  --accent-glow: rgba(176, 24, 106, 0.06);
+  --accent-soft: rgba(14, 124, 112, 0.12);
+  --accent-glow: rgba(14, 124, 112, 0.06);
   --bg: #f4efe5;
   --surface: #fffcf6;
   --surface-2: #ede6d8;

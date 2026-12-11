@@ -27,5 +27,6 @@ v<major>.<minor> (two-digit minor) to match the Git tags and Docker image tags.
   nothing is overwritten.
 - Settings: best picture quality (720p to 4K), kinds to show when searching, Update yt-dlp.
   Optional cookies.txt for age-restricted videos.
-- Light, Dark or Follow Windows; Help; About; version in the title; sign-in with lockout;
+- Look: Dark, Light or System, in the same style as Music Video Cataloguer with teal as its own
+  colour; Help; About; version in the title; sign-in with lockout;
   /healthz health check.

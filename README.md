@@ -27,7 +27,7 @@ Music Video Finder reads the tags of your songs (MP3, M4A, FLAC and more), looks
 - **Not wanted**: stops a song showing as missing. Show Not wanted to put it back.
 - **Works with Music Video Cataloguer**: it uses the same one-folder-per-artist layout, so new videos turn up there on its next scan.
 - **Update yt-dlp** from Settings, as YouTube changes often. The update is kept in the data folder, so it survives a restart.
-- **Light, Dark or Follow Windows**, Help, About, and the version in the title.
+- **Look**: Dark (the usual look), Light, or System to follow the device. Help, About, and the version in the title.
 - **Sign-in**: one account from `.env`, sessions that survive a restart, and a lockout after 10 wrong passwords in 15 minutes.
 - **Health check**: `GET /healthz` for Docker, Portainer and uptime monitors.
 
@@ -36,6 +36,8 @@ Music Video Finder reads the tags of your songs (MP3, M4A, FLAC and more), looks
 ![Music Video Finder songs list](docs/screenshots/main-window.png)
 
 ![Choosing a video for one song](docs/screenshots/choices.png)
+
+![The Light look](docs/screenshots/light.png)
 
 ## 📋 Requirements
 
