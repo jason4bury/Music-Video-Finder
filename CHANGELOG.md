@@ -6,6 +6,12 @@ v<major>.<minor> (two-digit minor) to match the Git tags and Docker image tags.
 
 ## [Unreleased]
 
+## [1.06] - 2026-12-11
+
+### Changed
+- The top bar, search boxes and buttons stay in place and only the list scrolls, with the
+  list's column headings kept at the top.
+
 ## [1.05] - 2026-12-11
 
 ### Changed

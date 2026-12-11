@@ -76,11 +76,13 @@
       <button id="stopFindBtn" hidden>Stop finding</button>
     </div>
     <div class="count" id="songCount"></div>
+    <div class="scroller">
     <table class="list">
       <thead><tr><th></th><th>Artist</th><th>Title</th><th>Year</th><th>Genre</th><th>Video</th><th>Best match online</th></tr></thead>
       <tbody id="songRows"></tbody>
     </table>
     <button id="moreSongs" class="more" hidden>Show more</button>
+    </div>
   </section>
 
   <!-- Artists -->
@@ -91,10 +93,12 @@
         <select id="artistSort"><option value="name">A to Z</option><option value="missing">Most missing</option></select>
       </label>
     </div>
+    <div class="scroller">
     <table class="list">
       <thead><tr><th>Artist</th><th>Songs</th><th>Have a video</th><th>Missing</th><th class="barcol"></th></tr></thead>
       <tbody id="artistRows"></tbody>
     </table>
+    </div>
   </section>
 
   <!-- New videos -->
@@ -107,7 +111,7 @@
       <button id="newCheck" class="primary">Check now</button>
       <button id="newStop" hidden>Stop checking</button>
     </div>
-    <div id="newResults" class="results"></div>
+    <div id="newResults" class="results scroller"></div>
   </section>
 
   <!-- Search -->
@@ -117,7 +121,7 @@
       <div class="searchbox wide"><input id="freeQ" type="search" placeholder="For example: Duran Duran Rio, or 1985 official music video"><button type="button" class="clear" data-clear="freeQ" title="Clear">×</button></div>
       <button class="primary" type="submit">Search</button>
     </form>
-    <div id="freeResults" class="results"></div>
+    <div id="freeResults" class="results scroller"></div>
   </section>
 
   <!-- Downloads -->
@@ -127,7 +131,7 @@
       <span class="grow"></span>
       <button id="clearDone">Clear finished</button>
     </div>
-    <div id="dlRows"></div>
+    <div id="dlRows" class="scroller"></div>
   </section>
 </main>
 
