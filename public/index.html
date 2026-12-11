@@ -15,11 +15,11 @@
   <nav class="tabs" role="tablist">
     <button class="tab active" data-tab="songs">Songs</button>
     <button class="tab" data-tab="artists">Artists</button>
+    <button class="tab" data-tab="newvids">New videos <span class="badge" id="newBadge" hidden></span></button>
     <button class="tab" data-tab="search">Search</button>
     <button class="tab" data-tab="downloads">Downloads <span class="badge" id="dlBadge" hidden></span></button>
   </nav>
   <div class="top-actions">
-    <button id="rescanBtn" title="Read the music and music video folders again">Rescan</button>
     <button id="settingsBtn">Settings</button>
     <label class="look-label" title="Light or dark look">Look
       <select id="lookSel" aria-label="Look">
@@ -50,6 +50,8 @@
           <option value="missing">Missing a video</option>
           <option value="found">Match found, not downloaded</option>
           <option value="have">Have a video</option>
+          <option value="lowq">Have, but below 720p</option>
+          <option value="better">Better copy found</option>
           <option value="notwanted">Not wanted</option>
           <option value="all">All songs</option>
         </select>
@@ -64,6 +66,7 @@
       <button id="downloadTicked" class="primary" disabled>Download ticked</button>
       <button id="notWantedTicked" disabled>Not wanted</button>
       <span class="grow"></span>
+      <button id="rescanBtn" title="Read the music and music video folders again">Rescan folders</button>
       <button id="findBtn" class="primary" title="Search online for the best video for each missing song shown">Find matches for these</button>
       <button id="stopFindBtn" hidden>Stop finding</button>
     </div>
@@ -87,6 +90,19 @@
       <thead><tr><th>Artist</th><th>Songs</th><th>Have a video</th><th>Missing</th><th class="barcol"></th></tr></thead>
       <tbody id="artistRows"></tbody>
     </table>
+  </section>
+
+  <!-- New videos -->
+  <section id="tab-newvids" class="panel">
+    <p class="hint">New official videos from the artists in your music video folder, that you don't have yet. Checked once a week (turn it off in Settings).</p>
+    <div class="actions">
+      <span id="newInfo"></span>
+      <span class="grow"></span>
+      <label class="tickall"><input type="checkbox" id="showHidden"> Show hidden ones</label>
+      <button id="newCheck" class="primary">Check now</button>
+      <button id="newStop" hidden>Stop checking</button>
+    </div>
+    <div id="newResults" class="results"></div>
   </section>
 
   <!-- Search -->
@@ -146,6 +162,10 @@
     </label>
     <p class="hint">If a video isn't available that big, the best it has is downloaded.</p>
     <fieldset><legend>Also show these when searching</legend><div class="kinds" id="setKinds"></div></fieldset>
+    <fieldset><legend>Extras</legend>
+      <label class="tick"><input type="checkbox" id="setWeekly"> Check for new videos from my artists once a week</label>
+      <label class="tick"><input type="checkbox" id="setPlaylist"> Keep a playlist of downloads in _Playlists (for Playlist Maker)</label>
+    </fieldset>
     <fieldset><legend>yt-dlp (does the searching and downloading)</legend>
       <p>Version <b id="ytVer">?</b> <button id="ytUpdate">Update yt-dlp</button></p>
       <p class="hint">If searches or downloads stop working, update yt-dlp first: YouTube changes often.</p>
@@ -167,6 +187,12 @@
       <li>Tick the matches you like and press <b>Download ticked</b>. Click a song to see all the choices, preview them and pick a different one.</li>
       <li><b>Not wanted</b> stops a song showing as missing. Show Not wanted to put one back.</li>
     </ul>
+    <h3>Better copies</h3>
+    <p>Show <b>Have, but below 720p</b> lists the videos you have that are fuzzy, and the Video column shows each one's size. Press <b>Find matches for these</b> to look for sharper official copies; Show <b>Better copy found</b> lists the ones it found. Downloading a better copy moves your old file into <b>_Replaced</b> in your music video folder (in the same artist folder), so nothing is lost: delete it there when you're happy.</p>
+    <h3>New videos</h3>
+    <p>Once a week the app looks for the newest official videos from the artists in your music video folder (their own channel or VEVO), and lists the songs you don't have a video of on the <b>New videos</b> tab. <b>Check now</b> does it straight away. <b>Hide</b> takes one off the list.</p>
+    <h3>Playlist Maker</h3>
+    <p>Every video you download is added to <b>_Playlists\Music Video Finder downloads.m3u8</b> in your music video folder. Video players play it as it is. In Playlist Maker, <b>Import playlists</b> and pick that file: it matches each video to the same song in your music, so you get a playlist of the songs you've just got videos for.</p>
     <h3>Choosing the right video</h3>
     <p>Official videos, VEVO and the artist's own channel come first. Lyric videos, live versions, covers and karaoke, audio-only uploads, remixes and reaction videos are hidden unless you tick them. The picture quality (720p, 1080p, 4K) is checked when you open a song.</p>
     <h3>Downloads</h3>

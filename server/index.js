@@ -6,6 +6,7 @@ const { db } = require('./db');
 const { scanAll, scanState, MUSIC_PATH, VIDEO_PATH } = require('./scanner');
 const { pickYtdlp } = require('./ytdlp');
 const downloader = require('./downloader');
+const newVideos = require('./newvideos');
 const { ensureAccount, login, SettingsError } = require('./auth');
 const SqliteSessionStore = require('./sqliteSessionStore');
 const { pkg, DISPLAY_VERSION } = require('./version');
@@ -142,6 +143,7 @@ app.listen(PORT, async () => {
   const y = await pickYtdlp();
   console.log(y.version ? `yt-dlp ${y.version}` : 'yt-dlp could not be run: searches and downloads will not work');
   downloader.start();
+  newVideos.startWeekly();
 
   const logScan = (s) => {
     const warn = s.warning ? ` (${s.warning})` : '';

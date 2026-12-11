@@ -4,7 +4,7 @@ const { spawn, execFile } = require('child_process');
 const { db, WORK_DIR, getSetting } = require('./db');
 const { ytdlp, commonArgs } = require('./ytdlp');
 const { addVideo, VIDEO_PATH } = require('./scanner');
-const { matchKey } = require('./match');
+const { matchKey, normaliseArtist } = require('./match');
 
 let current = null; // { id, child, stopAs }
 
@@ -21,10 +21,24 @@ function safeName(s) {
     .slice(0, 150) || 'Unknown';
 }
 
-// Artist\Artist - Title.mp4, the layout Music Video Cataloguer reads. A file that is already
-// there gets " (2)" and so on, so nothing is ever overwritten.
+// Artist\Artist - Title.mp4, the layout Music Video Cataloguer reads. If you already have a
+// folder for the artist spelt a little differently ("Killers" for "The Killers"), that folder
+// and its spelling are used. A file that is already there gets " (2)" and so on, so nothing is
+// ever overwritten.
+function artistFolder(artist) {
+  const want = normaliseArtist(artist);
+  try {
+    const found = fs.readdirSync(VIDEO_PATH, { withFileTypes: true })
+      .find((d) => d.isDirectory() && !d.name.startsWith('_') && normaliseArtist(d.name) === want);
+    if (found) return found.name;
+  } catch {
+    // folder can't be read: make a new one below
+  }
+  return safeName(artist);
+}
+
 function targetPath(artist, title) {
-  const a = safeName(artist);
+  const a = artistFolder(artist);
   const dir = path.join(VIDEO_PATH, a);
   let file = path.join(dir, `${a} - ${safeName(title)}.mp4`);
   for (let n = 2; fs.existsSync(file); n++) file = path.join(dir, `${a} - ${safeName(title)} (${n}).mp4`);
@@ -55,11 +69,47 @@ function tagFile(src, dest, row) {
   });
 }
 
-function heightOf(file) {
-  return new Promise((resolve) => {
-    execFile('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=height', '-of', 'csv=p=0', file], { timeout: 30000 },
-      (err, out) => resolve(err ? null : parseInt(String(out).trim(), 10) || null));
-  });
+// Moves a video you had into <music videos>/_Replaced/<same place>, after a better copy is
+// downloaded. Only files inside the music video folder are touched.
+function keepOldCopy(oldPath) {
+  const rel = path.relative(VIDEO_PATH, oldPath);
+  if (!rel || rel.startsWith('..') || path.isAbsolute(rel) || !fs.existsSync(oldPath)) return;
+  let dest = path.join(VIDEO_PATH, '_Replaced', rel);
+  const ext = path.extname(dest);
+  for (let n = 2; fs.existsSync(dest); n++) dest = path.join(VIDEO_PATH, '_Replaced', `${rel.slice(0, -ext.length)} (${n})${ext}`);
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  moveFile(oldPath, dest);
+  db.prepare('DELETE FROM videos WHERE filepath = ?').run(oldPath);
+}
+
+// Keeps <music videos>/_Playlists/Music Video Finder downloads.m3u8 up to date: every video this
+// app downloaded that is still there, newest first. Paths are relative, so it works from any
+// computer that sees the folder. Playlist Maker's "Import playlists" turns it into a playlist of
+// the same songs from your music; video players play it as it is.
+const PLAYLIST_DIR = () => path.join(VIDEO_PATH, '_Playlists');
+const PLAYLIST_NAME = 'Music Video Finder downloads.m3u8';
+function writePlaylist() {
+  try {
+    const file = path.join(PLAYLIST_DIR(), PLAYLIST_NAME);
+    if (!getSetting('keepPlaylist', true)) {
+      fs.rmSync(file, { force: true });
+      return;
+    }
+    const rows = db.prepare("SELECT artist, title, filepath FROM downloads WHERE status = 'done' AND filepath IS NOT NULL ORDER BY finished_at DESC, id DESC").all();
+    const seen = new Set();
+    const lines = ['#EXTM3U', '#PLAYLIST:Music Video Finder downloads'];
+    for (const r of rows) {
+      if (seen.has(r.filepath) || !fs.existsSync(r.filepath)) continue;
+      seen.add(r.filepath);
+      lines.push(`#EXTINF:-1,${r.artist} - ${r.title}`);
+      lines.push(path.relative(PLAYLIST_DIR(), r.filepath).split(path.sep).join('/'));
+    }
+    if (seen.size === 0) return;
+    fs.mkdirSync(PLAYLIST_DIR(), { recursive: true });
+    fs.writeFileSync(file, `${lines.join('\n')}\n`, 'utf8');
+  } catch (err) {
+    console.error(`Couldn't write the downloads playlist: ${err.message}`);
+  }
 }
 
 function moveFile(src, dest) {
@@ -130,12 +180,15 @@ async function runOne(row) {
     setRow(row.id, { status: 'finishing', progress: 99, speed: null, eta: null });
     const tagged = path.join(work, 'tagged.mp4');
     await tagFile(path.join(work, made), tagged, row);
+    // A better copy: the old file is kept in _Replaced (same artist folder inside it), never deleted.
+    if (row.replace_path) keepOldCopy(row.replace_path);
     const { dir, file } = targetPath(row.artist, row.title);
     fs.mkdirSync(dir, { recursive: true });
     moveFile(tagged, file);
     fs.rmSync(work, { recursive: true, force: true });
-    addVideo(file);
-    setRow(row.id, { status: 'done', progress: 100, filepath: file, height: await heightOf(file), finished_at: new Date().toISOString() });
+    const height = await addVideo(file);
+    setRow(row.id, { status: 'done', progress: 100, filepath: file, height, finished_at: new Date().toISOString() });
+    writePlaylist();
     db.prepare('DELETE FROM best_matches WHERE match_key = ?').run(matchKey(row.artist, row.title));
   } catch (err) {
     setRow(row.id, { status: 'failed', error: err.message.slice(0, 500) });
@@ -164,8 +217,9 @@ async function pump() {
 
 function enqueue(item) {
   const info = db.prepare(`
-    INSERT INTO downloads (artist, title, year, genre, video_id, url, source_title)
-    VALUES (@artist, @title, @year, @genre, @video_id, @url, @source_title)`).run({
+    INSERT INTO downloads (artist, title, year, genre, video_id, url, source_title, replace_path)
+    VALUES (@artist, @title, @year, @genre, @video_id, @url, @source_title, @replace_path)`).run({
+    replace_path: item.replacePath || null,
     artist: item.artist, title: item.title, year: item.year || null, genre: item.genre || null,
     video_id: item.videoId, url: `https://www.youtube.com/watch?v=${item.videoId}`, source_title: item.sourceTitle || null,
   });
@@ -200,4 +254,4 @@ function start() {
   setImmediate(pump);
 }
 
-module.exports = { enqueue, stop, resume, start, pump, safeName, targetPath };
+module.exports = { enqueue, stop, resume, start, pump, safeName, targetPath, writePlaylist };

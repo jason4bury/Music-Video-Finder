@@ -88,6 +88,19 @@ db.exec(`
     checked_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
 
+  -- New official videos from your artists, found by the weekly check.
+  CREATE TABLE IF NOT EXISTS new_videos (
+    video_id TEXT PRIMARY KEY,
+    artist TEXT NOT NULL,
+    title TEXT NOT NULL,
+    source_title TEXT NOT NULL,
+    channel TEXT,
+    duration REAL,
+    thumbnail TEXT,
+    found_at TEXT NOT NULL DEFAULT (datetime('now')),
+    hidden INTEGER NOT NULL DEFAULT 0
+  );
+
   CREATE TABLE IF NOT EXISTS sessions (
     sid TEXT PRIMARY KEY,
     expires INTEGER,
@@ -104,6 +117,15 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_videos_key ON videos(match_key);
   CREATE INDEX IF NOT EXISTS idx_downloads_status ON downloads(status);
 `);
+
+// Columns added while building v1.00; older test databases get them on start.
+function addColumn(table, column, type) {
+  const cols = new Set(db.prepare(`PRAGMA table_info(${table})`).all().map((c) => c.name));
+  if (!cols.has(column)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${type}`);
+}
+addColumn('videos', 'height', 'INTEGER');
+addColumn('best_matches', 'height', 'INTEGER');
+addColumn('downloads', 'replace_path', 'TEXT');
 
 function getSetting(key, fallback) {
   const row = db.prepare('SELECT value FROM settings WHERE key = ?').get(key);

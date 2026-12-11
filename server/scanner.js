@@ -1,10 +1,15 @@
 const fs = require('fs');
+const { execFile } = require('child_process');
 const path = require('path');
 const { db } = require('./db');
 const { matchKey, parseVideoName } = require('./match');
 
 const MUSIC_PATH = process.env.MUSIC_PATH || '/music';
 const VIDEO_PATH = process.env.VIDEO_PATH || '/videos';
+
+// Folders the app makes inside the music video folder: old copies kept after a better one is
+// downloaded, and the downloads playlist. Neither counts as part of the collection.
+const OWN_FOLDERS = new Set(['_Replaced', '_Playlists']);
 
 const SONG_EXTS = new Set(['.mp3', '.m4a', '.flac', '.ogg', '.opus', '.wma', '.aac', '.wav']);
 const VIDEO_EXTS = new Set(['.mp4', '.m4v', '.mkv', '.webm', '.mov', '.avi']);
@@ -34,6 +39,7 @@ function walk(root, exts, unreadable) {
     }
     for (const e of entries) {
       if (e.name.startsWith('.') || e.name.startsWith('@')) continue; // hidden and NAS system folders
+      if (e.isDirectory() && dir === root && OWN_FOLDERS.has(e.name)) continue;
       const full = path.join(dir, e.name);
       if (e.isDirectory()) stack.push(full);
       else if (e.isFile() && exts.has(path.extname(e.name).toLowerCase())) out.push(full);
@@ -108,22 +114,37 @@ async function scanSongs(unreadable) {
   return { seen, existing };
 }
 
-function scanVideos(unreadable) {
+// Picture height of a video file (1080, 720...), or null if ffprobe can't read it.
+function videoHeight(file) {
+  return new Promise((resolve) => {
+    execFile('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=height', '-of', 'csv=p=0', file],
+      { timeout: 30000 }, (err, out) => resolve(err ? null : parseInt(String(out).trim(), 10) || null));
+  });
+}
+
+async function scanVideos(unreadable) {
   const files = walk(VIDEO_PATH, VIDEO_EXTS, unreadable);
-  const existing = new Map(db.prepare('SELECT id, filepath FROM videos').all().map((r) => [r.filepath, r]));
+  const existing = new Map(db.prepare('SELECT id, filepath, file_mtime, height FROM videos').all().map((r) => [r.filepath, r]));
   const upsert = db.prepare(`
-    INSERT INTO videos (filepath, artist, title, match_key, file_mtime)
-    VALUES (@filepath, @artist, @title, @match_key, @file_mtime)
+    INSERT INTO videos (filepath, artist, title, match_key, file_mtime, height)
+    VALUES (@filepath, @artist, @title, @match_key, @file_mtime, @height)
     ON CONFLICT(filepath) DO UPDATE SET artist = excluded.artist, title = excluded.title,
-      match_key = excluded.match_key, file_mtime = excluded.file_mtime`);
+      match_key = excluded.match_key, file_mtime = excluded.file_mtime, height = excluded.height`);
   state.stage = 'Looking at your music videos';
+  state.total = files.length;
+  state.done = 0;
   const seen = new Set();
   for (const file of files) {
     seen.add(file);
+    state.done++;
     const rel = path.relative(VIDEO_PATH, file).split(/[\\/]/);
     const folderArtist = rel.length > 1 ? rel[0] : '';
     const { artist, title } = parseVideoName(folderArtist, rel[rel.length - 1]);
-    upsert.run({ filepath: file, artist, title, match_key: matchKey(artist, title), file_mtime: mtimeOf(file) });
+    const mtime = mtimeOf(file);
+    const old = existing.get(file);
+    // The picture size is only read for new or changed files: it takes a moment per video.
+    const height = old && old.file_mtime === mtime && old.height ? old.height : await videoHeight(file);
+    upsert.run({ filepath: file, artist, title, match_key: matchKey(artist, title), file_mtime: mtime, height });
   }
   return { seen, existing };
 }
@@ -149,7 +170,7 @@ async function scanAll() {
     const unreadable = [];
     const songs = await scanSongs(unreadable);
     const w1 = removeGone('songs', songs, MUSIC_PATH, unreadable);
-    const videos = scanVideos(unreadable);
+    const videos = await scanVideos(unreadable);
     const w2 = removeGone('videos', videos, VIDEO_PATH, unreadable);
     if (w1) warnings.push(w1);
     if (w2) warnings.push(w2);
@@ -170,14 +191,17 @@ async function scanAll() {
 }
 
 // Adds one new video to the list straight away (after a download), without a full rescan.
-function addVideo(file) {
+async function addVideo(file) {
   const rel = path.relative(VIDEO_PATH, file).split(/[\\/]/);
   const folderArtist = rel.length > 1 ? rel[0] : '';
   const { artist, title } = parseVideoName(folderArtist, rel[rel.length - 1]);
+  const height = await videoHeight(file);
   db.prepare(`
-    INSERT INTO videos (filepath, artist, title, match_key, file_mtime) VALUES (?, ?, ?, ?, ?)
-    ON CONFLICT(filepath) DO UPDATE SET artist = excluded.artist, title = excluded.title, match_key = excluded.match_key`).run(
-    file, artist, title, matchKey(artist, title), mtimeOf(file));
+    INSERT INTO videos (filepath, artist, title, match_key, file_mtime, height) VALUES (?, ?, ?, ?, ?, ?)
+    ON CONFLICT(filepath) DO UPDATE SET artist = excluded.artist, title = excluded.title, match_key = excluded.match_key,
+      file_mtime = excluded.file_mtime, height = excluded.height`).run(
+    file, artist, title, matchKey(artist, title), mtimeOf(file), height);
+  return height;
 }
 
-module.exports = { scanAll, addVideo, scanState: () => ({ ...state }), MUSIC_PATH, VIDEO_PATH };
+module.exports = { scanAll, addVideo, OWN_FOLDERS, scanState: () => ({ ...state }), MUSIC_PATH, VIDEO_PATH };

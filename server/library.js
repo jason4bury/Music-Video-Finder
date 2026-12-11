@@ -2,26 +2,34 @@
 // counted once), marked Have, Missing or Not wanted.
 const { db } = require('./db');
 
+// Below this picture height a video you have counts as low quality, worth a better copy.
+const LOW_HEIGHT = 720;
+
 function videoIndex() {
-  const exact = new Set();
-  const byTitle = new Map(); // title part of the key -> [artist parts]
-  for (const { match_key: k } of db.prepare('SELECT match_key FROM videos').all()) {
-    exact.add(k);
-    const [a, t] = k.split('|');
+  const exact = new Map(); // match key -> [videos]
+  const byTitle = new Map(); // title part of the key -> [videos with their artist part]
+  for (const v of db.prepare('SELECT match_key, filepath, height FROM videos').all()) {
+    const entry = { path: v.filepath, height: v.height };
+    if (!exact.has(v.match_key)) exact.set(v.match_key, []);
+    exact.get(v.match_key).push(entry);
+    const [a, t] = v.match_key.split('|');
     if (!t) continue;
     if (!byTitle.has(t)) byTitle.set(t, []);
-    byTitle.get(t).push(a);
+    byTitle.get(t).push({ ...entry, artist: a });
   }
   return { exact, byTitle };
 }
 
-// Same title, and one artist name contains the other ("Prince" / "Prince and the Revolution").
-function hasVideo(index, key) {
-  if (index.exact.has(key)) return true;
-  const [a, t] = key.split('|');
-  if (!t || !a) return false;
-  const artists = index.byTitle.get(t);
-  return Boolean(artists && artists.some((va) => va && (va.includes(a) || a.includes(va))));
+// The video you have for a song (the sharpest, if there are several), or null. Same title, and
+// one artist name contains the other ("Prince" / "Prince and the Revolution"), counts too.
+function findVideo(index, key) {
+  let found = index.exact.get(key) || [];
+  if (!found.length) {
+    const [a, t] = key.split('|');
+    if (t && a) found = (index.byTitle.get(t) || []).filter((v) => v.artist && (v.artist.includes(a) || a.includes(v.artist)));
+  }
+  if (!found.length) return null;
+  return found.reduce((best, v) => ((v.height || 0) > (best.height || 0) ? v : best));
 }
 
 function songList() {
@@ -41,7 +49,8 @@ function songList() {
       if (!prev.genre && s.genre) prev.genre = s.genre;
       continue;
     }
-    const status = notWanted.has(s.match_key) ? 'notwanted' : hasVideo(index, s.match_key) ? 'have' : 'missing';
+    const video = findVideo(index, s.match_key);
+    const status = notWanted.has(s.match_key) ? 'notwanted' : video ? 'have' : 'missing';
     const b = best.get(s.match_key);
     const dl = active.get(`${s.artist}\u0000${s.title}`.toLowerCase());
     songs.set(s.match_key, {
@@ -54,13 +63,20 @@ function songList() {
       genre: s.genre,
       copies: 1,
       status,
+      video: video ? { path: video.path, height: video.height || null } : null,
+      lowQuality: Boolean(video && video.height && video.height < LOW_HEIGHT),
       best: b
-        ? { videoId: b.video_id, url: b.url, title: b.title, channel: b.channel, duration: b.duration, thumbnail: b.thumbnail, score: b.score, labels: JSON.parse(b.labels || '[]') }
+        ? { videoId: b.video_id, url: b.url, title: b.title, channel: b.channel, duration: b.duration, thumbnail: b.thumbnail, score: b.score, height: b.height, labels: JSON.parse(b.labels || '[]') }
         : null,
       download: dl ? { status: dl.status, progress: dl.progress } : null,
     });
   }
   return [...songs.values()];
+}
+
+// A video you have that is below 720p, with a sharper one found online.
+function isBetter(s) {
+  return Boolean(s.status === 'have' && s.lowQuality && s.best && s.best.height && s.best.height >= LOW_HEIGHT && s.best.height > (s.video.height || 0));
 }
 
 function decadeOf(year) {
@@ -79,6 +95,8 @@ function filterSongs(list, q) {
     if (show === 'have' && s.status !== 'have') return false;
     if (show === 'notwanted' && s.status !== 'notwanted') return false;
     if (show === 'found' && !(s.status === 'missing' && s.best)) return false;
+    if (show === 'lowq' && !(s.status === 'have' && s.lowQuality)) return false;
+    if (show === 'better' && !isBetter(s)) return false;
     if (artist && s.artist.toLowerCase() !== artist) return false;
     if (decade === -1 ? s.year : decade && decadeOf(s.year) !== decade) return false;
     if (year && s.year !== year) return false;
@@ -119,4 +137,4 @@ function artistSummary(list) {
   return [...map.values()].sort((a, b) => a.artist.localeCompare(b.artist, undefined, { sensitivity: 'base' }));
 }
 
-module.exports = { songList, filterSongs, facets, artistSummary };
+module.exports = { songList, filterSongs, facets, artistSummary, isBetter, findVideo, videoIndex, LOW_HEIGHT };

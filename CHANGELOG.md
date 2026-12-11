@@ -25,7 +25,16 @@ v<major>.<minor> (two-digit minor) to match the Git tags and Docker image tags.
 - Download queue, one at a time, with progress, Pause, Carry on, Cancel and Try again. Saved as
   Artist/Artist - Title.mp4 with artist, title, year, genre and cover picture inside the file;
   nothing is overwritten.
-- Settings: best picture quality (720p to 4K), kinds to show when searching, Update yt-dlp.
+- Better copies: the picture size of every video you have is read; Show "Have, but below 720p"
+  and "Better copy found" find sharper official copies. The old file is moved into _Replaced
+  in the music video folder, never deleted.
+- New videos tab: a weekly check (or Check now) of the newest uploads on each of your artists'
+  official channels, listing official videos you don't have yet, with Download and Hide.
+- A playlist of downloads, _Playlists/Music Video Finder downloads.m3u8, kept up to date for
+  video players and for Playlist Maker's Import playlists.
+- Downloads go into your existing artist folder when it is spelt a little differently.
+- Settings: best picture quality (720p to 4K), kinds to show when searching, the weekly check
+  and the downloads playlist, Update yt-dlp.
   Optional cookies.txt for age-restricted videos.
 - Look: Dark, Light or System, in the same style as Music Video Cataloguer with teal as its own
   colour; Help; About; version in the title; sign-in with lockout;

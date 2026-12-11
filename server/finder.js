@@ -12,8 +12,8 @@ async function findAll(songs) {
   if (state.running) return false;
   Object.assign(state, { running: true, done: 0, total: songs.length, found: 0, current: '', stopRequested: false });
   const save = db.prepare(`
-    INSERT OR REPLACE INTO best_matches (match_key, video_id, url, title, channel, duration, thumbnail, score, labels)
-    VALUES (@key, @videoId, @url, @title, @channel, @duration, @thumbnail, @score, @labels)`);
+    INSERT OR REPLACE INTO best_matches (match_key, video_id, url, title, channel, duration, thumbnail, score, labels, height)
+    VALUES (@key, @videoId, @url, @title, @channel, @duration, @thumbnail, @score, @labels, @height)`);
   (async () => {
     try {
       for (const s of songs) {
@@ -23,7 +23,7 @@ async function findAll(songs) {
           const { results } = await search({ artist: s.artist, title: s.title, include: getSetting('include', []), count: 10 });
           const top = results[0];
           if (top && top.score >= MIN_SCORE) {
-            save.run({ key: s.key, ...top, labels: JSON.stringify(top.labels) });
+            save.run({ key: s.key, ...top, height: top.height || null, labels: JSON.stringify(top.labels) });
             state.found++;
           }
         } catch (err) {

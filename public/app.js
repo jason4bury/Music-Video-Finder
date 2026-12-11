@@ -90,6 +90,7 @@
     document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('active', p.id === 'tab-' + name); });
     if (name === 'artists') loadArtists();
     if (name === 'downloads') loadDownloads();
+    if (name === 'newvids') loadNew();
     if (name === 'search') $('freeQ').focus();
   }
   document.querySelectorAll('.tab').forEach(function (b) {
@@ -122,6 +123,16 @@
       var active = (s.downloads.queued || 0) + (s.downloads.downloading || 0) + (s.downloads.finishing || 0);
       $('dlBadge').hidden = !active;
       $('dlBadge').textContent = active;
+      $('newBadge').hidden = !s.newVideos;
+      $('newBadge').textContent = s.newVideos;
+      var nc = s.newCheck;
+      $('newCheck').hidden = nc.running;
+      $('newStop').hidden = !nc.running;
+      $('newInfo').textContent = nc.running
+        ? 'Checking ' + nc.done + ' of ' + nc.total + ' artists (' + nc.found + ' new) ' + nc.current
+        : nc.last ? 'Last checked ' + new Date(nc.last).toLocaleString() : 'Not checked yet';
+      if (state.lastNew && !nc.running && state.tab === 'newvids') loadNew();
+      state.lastNew = nc.running;
       $('ytVer').textContent = s.ytdlp || 'not working';
       $('cookieInfo').textContent = s.cookies ? 'cookies.txt found and in use.' : 'No cookies.txt (only needed for age-restricted videos).';
       // Refresh the list when a scan or a Find matches run has just finished.
@@ -160,7 +171,8 @@
       var t = data.totals;
       $('totals').innerHTML = '<b>' + t.songs.toLocaleString() + '</b> songs · <b>' + t.have.toLocaleString() + '</b> have a video · <b>' +
         t.missing.toLocaleString() + '</b> missing' + (t.found ? ' (' + t.found + ' with a match found)' : '') +
-        (t.notwanted ? ' · ' + t.notwanted + ' not wanted' : '');
+        (t.notwanted ? ' · ' + t.notwanted + ' not wanted' : '') +
+        (t.lowq ? ' · ' + t.lowq + ' below 720p' + (t.better ? ' (' + t.better + (t.better === 1 ? ' better copy' : ' better copies') + ' found)' : '') : '');
       $('songCount').textContent = data.total ? 'Showing ' + state.songs.length.toLocaleString() + ' of ' + data.total.toLocaleString() : '';
       $('moreSongs').hidden = state.songs.length >= data.total;
       renderSongs();
@@ -175,21 +187,38 @@
       if (d.status === 'queued') return '<span class="pill dl">Queued</span>';
       return '<span class="pill dl">' + Math.round(d.progress) + '%</span>';
     }
-    if (s.status === 'have') return '<span class="pill have">Have</span>';
+    if (s.status === 'have') {
+      var q = s.video && s.video.height ? ' ' + qualityName(s.video.height) : '';
+      if (isBetter(s)) return '<span class="pill better" title="A sharper copy was found">Have' + q + ', better found</span>';
+      return '<span class="pill ' + (s.lowQuality ? 'lowq' : 'have') + '">Have' + q + '</span>';
+    }
     if (s.status === 'notwanted') return '<span class="pill notwanted">Not wanted</span>';
     return '<span class="pill missing">Missing</span>';
   }
 
+  // A video you have that is below 720p, with a sharper one found online.
+  function isBetter(s) {
+    return s.status === 'have' && s.lowQuality && s.best && s.best.height >= 720 && s.best.height > ((s.video && s.video.height) || 0);
+  }
+  function tickable(s) {
+    return !s.download && ((s.status === 'missing' && s.best) || isBetter(s));
+  }
+  function downloadItem(s, r) {
+    var it = { artist: s.artist, title: s.title, year: s.year, genre: s.genre, videoId: r.videoId, sourceTitle: r.title };
+    if (s.status === 'have' && s.video) it.replacePath = s.video.path;
+    return it;
+  }
+
   function renderSongs() {
     var rows = state.songs.map(function (s, i) {
-      var tick = s.status === 'missing' && s.best && !s.download
+      var tick = tickable(s)
         ? '<input type="checkbox" class="tick" data-i="' + i + '"' + (state.ticked.has(s.key) ? ' checked' : '') + ' title="Tick to download this match">'
         : '';
       var best = '';
       if (s.best) {
         best = '<div class="best"><img loading="lazy" src="' + esc(s.best.thumbnail) + '" alt=""><div><div class="t" title="' + esc(s.best.title) + '">' + esc(s.best.title) +
-          '</div><div class="labels">' + (s.best.channel ? '<span class="label">' + esc(s.best.channel) + '</span>' : '') + s.best.labels.map(labelHtml).join('') + '</div></div></div>';
-      } else if (s.status === 'missing') {
+          '</div><div class="labels">' + (s.best.height ? '<span class="label q">' + qualityName(s.best.height) + '</span>' : '') + (s.best.channel ? '<span class="label">' + esc(s.best.channel) + '</span>' : '') + s.best.labels.map(labelHtml).join('') + '</div></div></div>';
+      } else if (s.status === 'missing' || s.lowQuality) {
         best = '<span class="hint">Click to look for one</span>';
       }
       return '<tr data-i="' + i + '"><td>' + tick + '</td><td>' + esc(s.artist) + '</td><td>' + esc(s.title) +
@@ -203,6 +232,8 @@
   function emptyText() {
     if (state.show === 'missing') return 'Nothing missing here. Try another decade, or Show: All songs.';
     if (state.show === 'found') return 'No matches found yet. Show Missing and press Find matches for these.';
+    if (state.show === 'lowq') return 'Every video you have here is 720p or better.';
+    if (state.show === 'better') return 'No better copies found yet. Show "Have, but below 720p" and press Find matches for these.';
     return 'No songs match.';
   }
 
@@ -210,8 +241,8 @@
     $('downloadTicked').disabled = state.ticked.size === 0;
     $('notWantedTicked').disabled = state.ticked.size === 0;
     $('downloadTicked').textContent = state.ticked.size ? 'Download ticked (' + state.ticked.size + ')' : 'Download ticked';
-    var tickable = state.songs.filter(function (s) { return s.status === 'missing' && s.best && !s.download; });
-    $('tickAll').checked = tickable.length > 0 && tickable.every(function (s) { return state.ticked.has(s.key); });
+    var can = state.songs.filter(tickable);
+    $('tickAll').checked = can.length > 0 && can.every(function (s) { return state.ticked.has(s.key); });
   }
 
   $('songRows').addEventListener('click', function (e) {
@@ -230,7 +261,7 @@
   $('tickAll').addEventListener('change', function () {
     var on = $('tickAll').checked;
     state.songs.forEach(function (s) {
-      if (s.status !== 'missing' || !s.best || s.download) return;
+      if (!tickable(s)) return;
       if (on) state.ticked.set(s.key, s);
       else state.ticked.delete(s.key);
     });
@@ -238,9 +269,7 @@
   });
 
   $('downloadTicked').addEventListener('click', function () {
-    var items = Array.from(state.ticked.values()).map(function (s) {
-      return { artist: s.artist, title: s.title, year: s.year, genre: s.genre, videoId: s.best.videoId, sourceTitle: s.best.title };
-    });
+    var items = Array.from(state.ticked.values()).map(function (s) { return downloadItem(s, s.best); });
     api('POST', '/api/downloads', { items: items }).then(function (r) {
       toast(r.added + ' video' + (r.added === 1 ? '' : 's') + ' added to Downloads');
       state.ticked.clear();
@@ -321,7 +350,7 @@
   $('findBtn').addEventListener('click', function () {
     var p = Object.fromEntries(songQuery());
     api('POST', '/api/find', p).then(function (r) {
-      if (!r.songs) return toast('Every missing song shown already has a match. Show "Match found" to see them.');
+      if (!r.songs) return toast(state.show === 'lowq' || state.show === 'better' ? 'Every video shown has already been looked for.' : 'Every missing song shown already has a match. Show "Match found" to see them.');
       toast('Finding matches for ' + r.songs + ' song' + (r.songs === 1 ? '' : 's') + '…');
       return loadStatus();
     }).catch(function (e) { toast(e.message); });
@@ -424,7 +453,9 @@
     var s = state.look;
     if (act.dataset.act === 'preview') return preview($('lookPreview'), r.videoId);
     if (act.dataset.act === 'download') {
-      return api('POST', '/api/downloads', { items: [{ artist: s.artist, title: s.title, year: s.year, genre: s.genre, videoId: r.videoId, sourceTitle: r.title }] })
+      if (s.status === 'have' && s.video && !confirm('You already have this video' + (s.video.height ? ' (' + qualityName(s.video.height) + ')' : '') +
+        '.\n\nDownload this one instead? Your old copy is moved to the _Replaced folder, not deleted.')) return undefined;
+      return api('POST', '/api/downloads', { items: [downloadItem(s, r)] })
         .then(function (x) {
           toast(x.added ? 'Added to Downloads' : 'Already in Downloads');
           $('lookDlg').close();
@@ -541,6 +572,62 @@
       }).catch(function (err) { toast(err.message); });
   });
 
+  /* ---------- New videos ---------- */
+  var newList = [];
+  function loadNew() {
+    api('GET', '/api/new-videos').then(function (r) {
+      var showHidden = $('showHidden').checked;
+      newList = r.videos.filter(function (v) { return showHidden || !v.hidden; });
+      $('newResults').innerHTML = newList.map(function (v, i) {
+        return '<div class="result' + (v.hidden ? ' hiddenone' : '') + '" data-i="' + i + '">' +
+          '<div class="thumb" data-act="preview"><img loading="lazy" src="' + esc(v.thumbnail) + '" alt=""><span class="dur">' + fmtDur(v.duration) + '</span><span class="play">▶</span></div>' +
+          '<div class="body"><div class="title">' + esc(v.artist) + ' - ' + esc(v.title) + '</div>' +
+          '<div class="meta">' + esc(v.source_title) + '</div>' +
+          '<div class="meta">' + esc(v.channel) + ' · found ' + new Date(v.found_at.replace(' ', 'T') + 'Z').toLocaleDateString() + '</div>' +
+          '<div class="btns"><button class="primary" data-act="download">Download</button>' +
+          '<button data-act="hide">' + (v.hidden ? 'Show again' : 'Hide') + '</button>' +
+          '<a class="btn" href="https://www.youtube.com/watch?v=' + encodeURIComponent(v.video_id) + '" target="_blank" rel="noopener">YouTube</a></div></div></div>';
+      }).join('') || '<div class="empty">' + (r.state.last ? 'No new videos from your artists.' : 'Press Check now to look for new videos from your artists.') + '</div>';
+    });
+  }
+  var newPreview = document.createElement('div');
+  newPreview.className = 'preview';
+  newPreview.hidden = true;
+  $('newResults').before(newPreview);
+  $('showHidden').addEventListener('change', loadNew);
+  $('newCheck').addEventListener('click', function () {
+    api('POST', '/api/new-videos/check').then(function () {
+      toast('Checking for new videos…');
+      state.lastNew = true;
+      loadStatus();
+    }).catch(function (e) { toast(e.message); });
+  });
+  $('newStop').addEventListener('click', function () {
+    api('POST', '/api/new-videos/stop').then(function () { toast('Stopping after this artist'); });
+  });
+  $('newResults').addEventListener('click', function (e) {
+    var act = e.target.closest('[data-act]');
+    var card = e.target.closest('.result');
+    if (!act || !card) return;
+    var v = newList[+card.dataset.i];
+    if (act.dataset.act === 'preview') return preview(newPreview, v.video_id);
+    if (act.dataset.act === 'hide') {
+      return api('POST', '/api/new-videos/' + encodeURIComponent(v.video_id) + '/hide', { hidden: !v.hidden }).then(function () {
+        loadNew();
+        loadStatus();
+      });
+    }
+    if (act.dataset.act === 'download') {
+      naming = { videoId: v.video_id, title: v.source_title };
+      $('nameArtist').value = v.artist;
+      $('nameTitle').value = v.title;
+      $('nameYear').value = new Date().getFullYear();
+      showNamePath();
+      $('nameDlg').showModal();
+    }
+    return undefined;
+  });
+
   /* ---------- Downloads ---------- */
   var STATUS_NAMES = { queued: 'Waiting', downloading: 'Downloading', finishing: 'Finishing off', paused: 'Paused', failed: 'Failed', done: 'Done', cancelled: 'Cancelled' };
   function loadDownloads() {
@@ -591,10 +678,12 @@
   $('settingsBtn').addEventListener('click', function () {
     $('setHeight').value = String(state.settings.maxHeight);
     kindTicks($('setKinds'), state.settings.include);
+    $('setWeekly').checked = state.settings.weeklyCheck !== false;
+    $('setPlaylist').checked = state.settings.keepPlaylist !== false;
     $('settingsDlg').showModal();
   });
   $('setSave').addEventListener('click', function () {
-    api('PUT', '/api/settings', { maxHeight: +$('setHeight').value, include: tickedKinds($('setKinds')) }).then(function (s) {
+    api('PUT', '/api/settings', { maxHeight: +$('setHeight').value, include: tickedKinds($('setKinds')), weeklyCheck: $('setWeekly').checked, keepPlaylist: $('setPlaylist').checked }).then(function (s) {
       state.settings = s;
       $('settingsDlg').close();
       toast('Settings saved');
