@@ -21,11 +21,13 @@
   <div class="top-actions">
     <button id="rescanBtn" title="Read the music and music video folders again">Rescan</button>
     <button id="settingsBtn">Settings</button>
-    <select id="lookSel" title="Look">
-      <option value="system">Follow Windows</option>
-      <option value="light">Light</option>
-      <option value="dark">Dark</option>
-    </select>
+    <label class="look-label" title="Light or dark look">Look
+      <select id="lookSel" aria-label="Look">
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+        <option value="system">System</option>
+      </select>
+    </label>
     <button id="helpBtn">Help</button>
     <button id="aboutBtn">About</button>
     <button id="logoutBtn">Sign out</button>
@@ -169,6 +171,8 @@
     <p>Official videos, VEVO and the artist's own channel come first. Lyric videos, live versions, covers and karaoke, audio-only uploads, remixes and reaction videos are hidden unless you tick them. The picture quality (720p, 1080p, 4K) is checked when you open a song.</p>
     <h3>Downloads</h3>
     <p>One video downloads at a time. Pause carries on later from where it stopped; Cancel throws the part-done file away. Finished videos show as Have straight away, and Music Video Cataloguer picks them up on its next scan.</p>
+    <h3>Look</h3>
+    <p><b>Look</b> at the top switches between Dark (the usual look), Light, and System (follows your device). This browser remembers the choice.</p>
     <h3>When something stops working</h3>
     <p>Open Settings and press <b>Update yt-dlp</b>. For videos YouTube only shows to signed-in grown-ups, put a <b>cookies.txt</b> in the app's data folder (see the README).</p>
   </div>

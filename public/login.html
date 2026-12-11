@@ -9,10 +9,10 @@
 <link rel="stylesheet" href="/style.css">
 <style>
   body { display: grid; place-items: center; min-height: 100vh; }
-  .card { width: min(360px, 92vw); background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; }
-  .card header { background: var(--accent); color: var(--accent-text); padding: 16px 20px; display: flex; gap: 10px; align-items: center; }
+  .card { width: min(360px, 92vw); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .card header { border-bottom: 1px solid var(--border); color: var(--accent); padding: 16px 20px; display: flex; gap: 10px; align-items: center; }
   .card header img { width: 34px; height: 34px; }
-  .card h1 { font-size: 18px; margin: 0; }
+  .card h1 { font-family: var(--font-display); font-stretch: condensed; text-transform: uppercase; letter-spacing: 0.04em; font-size: 22px; margin: 0; }
   form { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 12px; }
   label { display: flex; flex-direction: column; gap: 4px; color: var(--dim); font-size: 13px; }
   label input { color: var(--text); padding: 7px 10px; }

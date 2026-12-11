@@ -188,7 +188,7 @@
       var best = '';
       if (s.best) {
         best = '<div class="best"><img loading="lazy" src="' + esc(s.best.thumbnail) + '" alt=""><div><div class="t" title="' + esc(s.best.title) + '">' + esc(s.best.title) +
-          '</div><div class="labels"><span class="label">' + esc(s.best.channel) + '</span>' + s.best.labels.map(labelHtml).join('') + '</div></div></div>';
+          '</div><div class="labels">' + (s.best.channel ? '<span class="label">' + esc(s.best.channel) + '</span>' : '') + s.best.labels.map(labelHtml).join('') + '</div></div></div>';
       } else if (s.status === 'missing') {
         best = '<span class="hint">Click to look for one</span>';
       }
@@ -629,7 +629,7 @@
   /* ---------- Start ---------- */
   api('GET', '/api/about').then(function (a) {
     var title = a.name + ' v' + a.version;
-    $('appTitle').textContent = title;
+    $('appTitle').innerHTML = esc(a.name) + ' <span class="ver">v' + esc(a.version) + '</span>';
     document.title = title;
     $('aboutName').textContent = a.name;
     $('aboutVer').textContent = 'Version ' + a.version;
