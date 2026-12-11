@@ -6,6 +6,12 @@ v<major>.<minor> (two-digit minor) to match the Git tags and Docker image tags.
 
 ## [Unreleased]
 
+## [1.04] - 2026-12-11
+
+### Added
+- A Rescan button in the top bar, so the folders can be read again from any tab. Both Rescan
+  buttons are greyed out while a read is already going.
+
 ## [1.03] - 2026-12-11
 
 ### Added

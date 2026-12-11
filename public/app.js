@@ -114,6 +114,7 @@
       $('scanInfo').innerHTML = !scan.running && scan.warning ? '<span class="warn">' + esc(scan.warning) + '</span>' : '';
       // Progress of reading the folders, with a bar.
       $('readBar').hidden = !scan.running;
+      $('topRescanBtn').disabled = $('rescanBtn').disabled = !!scan.running;
       if (scan.running) {
         var pct = scan.total ? Math.floor((scan.done / scan.total) * 100) : 0;
         var what = /video/i.test(scan.stage) ? 'music videos' : 'songs';
@@ -678,13 +679,15 @@
   });
 
   /* ---------- Top bar ---------- */
-  $('rescanBtn').addEventListener('click', function () {
+  function rescan() {
     api('POST', '/api/scan').then(function () {
       toast('Reading your folders again…');
       state.lastScan = true;
       loadStatus();
     });
-  });
+  }
+  $('rescanBtn').addEventListener('click', rescan);
+  $('topRescanBtn').addEventListener('click', rescan);
 
   $('settingsBtn').addEventListener('click', function () {
     $('setHeight').value = String(state.settings.maxHeight);
