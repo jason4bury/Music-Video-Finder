@@ -130,6 +130,10 @@ The database (`finder.db`: songs, matches, Not wanted, the download queue, setti
 - Use a strong `AUTH_PASSWORD`.
 - If you only need it yourself, a WireGuard or Tailscale tunnel avoids exposing it at all.
 
+### Please note
+
+Only download videos you have the right to keep, and follow the rules of the site they come from. Music Video Finder is a personal tool for filling gaps in your own collection.
+
 ### Running without Docker
 
 Install Node.js 22+, ffmpeg, yt-dlp and Deno, run `npm ci --omit=dev`, set `MUSIC_PATH`, `VIDEO_PATH` and `DATA_DIR` in `.env` to real folders on that machine, and start it with `npm start`. It listens on port `3220` unless you set `PORT`.
@@ -157,10 +161,6 @@ docs/screenshots/        README pictures
 ```
 
 Run `npm run lint` (ESLint) before committing.
-
-## ⚠️ Please note
-
-Only download videos you have the right to keep, and follow the rules of the site they come from. Music Video Finder is a personal tool for filling gaps in your own collection.
 
 ## 📝 Changelog
 
