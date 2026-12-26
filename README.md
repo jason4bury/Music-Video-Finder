@@ -6,9 +6,9 @@
 
 A self-hosted web app that matches your songs against your music videos, then finds and downloads the missing videos, run in Docker.
 
-![Version](https://img.shields.io/badge/version-v1.08-blue)
+![Version](https://img.shields.io/badge/version-v1.09-blue)
 ![Platform](https://img.shields.io/badge/platform-Docker-2496ED?logo=docker&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-24-339933?logo=nodedotjs&logoColor=white)
 ![Licence](https://img.shields.io/badge/licence-MIT-green)
 ![Last commit](https://img.shields.io/github/last-commit/jason4bury/Music-Video-Finder)
 
@@ -59,7 +59,7 @@ Music Video Finder reads the tags of your songs (MP3, M4A, FLAC and more), looks
   ```
 
   Videos straight in the top folder named `Artist - Title.mp4` are counted too.
-- To run without Docker: Node.js 22 or later, with ffmpeg, yt-dlp and Deno on the PATH
+- To run without Docker: Node.js 24 or later, with ffmpeg, yt-dlp and Deno on the PATH
 
 ## 📦 Installation
 
@@ -118,6 +118,7 @@ Your folders and the port are set in `docker-compose.yml`. The app settings live
 | `AUTH_PASSWORD` | | Sign-in password, at least 8 characters. Blank generates one on the first start |
 | `SESSION_SECRET` | | Random string of 32+ characters that signs session cookies. Blank generates one and keeps it in the database |
 | `TRUST_PROXY` | | `true` behind a reverse proxy, so the lockout sees real client addresses |
+| `PUID`, `PGID` | | The user and group the app runs as in the container, such as `1026` and `100` for a Synology user. Default: the image's `node` user (1000), or the owner of the music video folder if `node` can't save there. The app makes its data folder belong to them when it starts; if they can't use the folders, it runs as root and its log says so |
 
 The account always matches `.env`: change `AUTH_USERNAME` or `AUTH_PASSWORD` and restart the container to change it in the app (everyone is signed out). The app refuses to start with an example password such as `changeme`.
 
@@ -137,7 +138,7 @@ Only download videos you have the right to keep, and follow the rules of the sit
 
 ### Running without Docker
 
-Install Node.js 22+, ffmpeg, yt-dlp and Deno, run `npm ci --omit=dev`, set `MUSIC_PATH`, `VIDEO_PATH` and `DATA_DIR` in `.env` to real folders on that machine, and start it with `npm start`. It listens on port `3220` unless you set `PORT`.
+Install Node.js 24+, ffmpeg, yt-dlp and Deno, run `npm ci --omit=dev`, set `MUSIC_PATH`, `VIDEO_PATH` and `DATA_DIR` in `.env` to real folders on that machine, and start it with `npm start`. It listens on port `3220` unless you set `PORT`.
 
 ### Project layout
 
