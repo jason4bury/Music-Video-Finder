@@ -11,6 +11,8 @@ v<major>.<minor> (two-digit minor) to match the Git tags and Docker image tags.
 ### Fixed
 - The slim scrollbars are now easy to see in the light look (they were very faint). The dark look is
   unchanged.
+- `npm test` works again: it ran a test folder that wasn't there. There are now tests for how
+  song and video names are matched, run with Node's own test runner.
 
 ## [1.09] - 2026-12-26
 

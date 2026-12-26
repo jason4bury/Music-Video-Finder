@@ -162,7 +162,7 @@ assets/                  icon
 docs/screenshots/        README pictures
 ```
 
-Run `npm run lint` (ESLint) before committing.
+Run `npm run lint` (ESLint) and `npm test` (the name-matching tests, Node's own test runner) before committing.
 
 ## 📝 Changelog
 

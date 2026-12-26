@@ -6,7 +6,7 @@ module.exports = [
   { ignores: ['node_modules/**', 'data/**'] },
   js.configs.recommended,
   {
-    files: ['server/**/*.js', 'eslint.config.js'],
+    files: ['server/**/*.js', 'test/**/*.js', 'eslint.config.js'],
     languageOptions: { ecmaVersion: 2023, sourceType: 'commonjs', globals: globals.node },
   },
   {

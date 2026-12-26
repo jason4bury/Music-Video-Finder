@@ -20,7 +20,7 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env server/index.js",
     "lint": "eslint .",
-    "test": "node --test test/"
+    "test": "node --test"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
