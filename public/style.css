@@ -15,6 +15,7 @@
   --surface: #1e1b16;
   --surface-2: #262219;
   --border: #343025;
+  --scrollbar: var(--border);  /* slim scrollbar thumb */
   --text: #f2ece0;
   --dim: #a89e8d;
   --good: #7fbf6a;
@@ -34,6 +35,7 @@
   --surface: #fffcf6;
   --surface-2: #ede6d8;
   --border: #d6ccb8;
+  --scrollbar: #857a68;  /* slim scrollbar thumb: darker than --border so it shows in the light look */
   --text: #221e17;
   --dim: #5a5143;
   --good: #3d7a2a;
@@ -54,6 +56,7 @@
   --surface: #fffcf6;
   --surface-2: #ede6d8;
   --border: #d6ccb8;
+  --scrollbar: #857a68;  /* slim scrollbar thumb: darker than --border so it shows in the light look */
   --text: #221e17;
   --dim: #5a5143;
   --good: #3d7a2a;
@@ -68,7 +71,7 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+html { scrollbar-width: thin; scrollbar-color: var(--scrollbar) transparent; }
 body {
   margin: 0;
   background: var(--bg);
@@ -147,7 +150,7 @@ main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 1
 .panel { display: none; }
 .panel.active { display: flex; flex-direction: column; flex: 1; min-height: 0; }
 .panel > * { flex: none; }
-.panel > .scroller { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 24px; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.panel > .scroller { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 24px; scrollbar-width: thin; scrollbar-color: var(--scrollbar) transparent; }
 table.list thead th { position: sticky; top: 0; z-index: 2; }
 .hint { color: var(--dim); font-size: 13px; margin: 4px 0 10px; }
 

@@ -6,6 +6,12 @@ v<major>.<minor> (two-digit minor) to match the Git tags and Docker image tags.
 
 ## [Unreleased]
 
+## [1.10] - 2026-12-26
+
+### Fixed
+- The slim scrollbars are now easy to see in the light look (they were very faint). The dark look is
+  unchanged.
+
 ## [1.09] - 2026-12-26
 
 ### Changed
